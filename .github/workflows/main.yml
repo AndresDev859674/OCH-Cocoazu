@@ -100,7 +100,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             meson ninja-build pkg-config \
             gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
-            qemu-user-static debootstrap binfmt-support
+            qemu-user-binfmt debootstrap binfmt-support
 
       - name: Create armhf sysroot
         # Registering armhf as a second architecture on top of the host install
@@ -113,7 +113,9 @@ jobs:
           . /etc/os-release
           sudo debootstrap --arch=armhf --foreign --variant=minbase \
             "$VERSION_CODENAME" /opt/armhf http://ports.ubuntu.com/ubuntu-ports
-          sudo cp /usr/bin/qemu-arm-static /opt/armhf/usr/bin/
+          QEMU_ARM=$(find /usr -name 'qemu-arm-static' 2>/dev/null | head -n1)
+          [ -n "$QEMU_ARM" ] || QEMU_ARM=$(find /usr -name 'arm-binfmt-P' 2>/dev/null | head -n1)
+          sudo cp "$QEMU_ARM" /opt/armhf/usr/bin/qemu-arm-static
           sudo chroot /opt/armhf /debootstrap/debootstrap --second-stage
           sudo chroot /opt/armhf apt-get update
           sudo chroot /opt/armhf apt-get install -y --no-install-recommends \
@@ -175,7 +177,10 @@ jobs:
         # ALSA development packages are the 32-bit ones; no multilib juggling.
         # The host kernel runs i386 binaries directly.
         run: |
-          docker run --rm -v "$PWD:/work" -w /work i386/debian:trixie bash -c '
+          # The runner's resolver is a 127.0.0.53 stub, unreachable from the
+          # container namespace; point the container at public resolvers.
+          docker run --rm --dns 8.8.8.8 --dns 1.1.1.1 \
+            -v "$PWD:/work" -w /work i386/debian:trixie bash -c '
             set -e
             apt-get update
             apt-get install -y --no-install-recommends \
@@ -242,11 +247,11 @@ jobs:
           msystem: ${{ matrix.msystem }}
           update: false
           install: >-
+            git
             ${{ matrix.toolchain }}-gcc
             ${{ matrix.toolchain }}-ninja
             ${{ matrix.toolchain }}-pkgconf
             ${{ matrix.toolchain }}-python
-            ${{ matrix.toolchain }}-python-pip
 
       - name: Verify msvcrt toolchain (no UCRT)
         shell: msys2 {0}
@@ -262,8 +267,14 @@ jobs:
         shell: msys2 {0}
         # Meson must run on the MinGW Python, not the MSYS one, or it refuses
         # to drive a MinGW compiler ("msys/python ... but you are in a MinGW
-        # environment").
-        run: python -m pip install --no-warn-script-location meson
+        # environment"). Some MinGW repos no longer ship python-pip, so fall
+        # back to get-pip.py fetched by the interpreter itself.
+        run: |
+          if ! python -m pip --version; then
+            python -c "import urllib.request; urllib.request.urlretrieve('https://bootstrap.pypa.io/get-pip.py', 'get-pip.py')"
+            python get-pip.py
+          fi
+          python -m pip install --no-warn-script-location meson
 
       - name: Configure
         shell: msys2 {0}
@@ -299,15 +310,20 @@ jobs:
           msystem: CLANGARM64
           update: false
           install: >-
+            git
             mingw-w64-clang-aarch64-clang
             mingw-w64-clang-aarch64-ninja
             mingw-w64-clang-aarch64-pkgconf
             mingw-w64-clang-aarch64-python
-            mingw-w64-clang-aarch64-python-pip
 
       - name: Install Meson
         shell: msys2 {0}
-        run: python -m pip install --no-warn-script-location meson
+        run: |
+          if ! python -m pip --version; then
+            python -c "import urllib.request; urllib.request.urlretrieve('https://bootstrap.pypa.io/get-pip.py', 'get-pip.py')"
+            python get-pip.py
+          fi
+          python -m pip install --no-warn-script-location meson
 
       - name: Configure
         shell: msys2 {0}
