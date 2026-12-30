@@ -111,13 +111,15 @@ int_t GuiSlotServer::getContentHeight()
 bool GuiSlotServer::shouldDrawBackgroundTexture() const
 {
     Minecraft *minecraft = parentGui != nullptr ? parentGui->getMinecraft() : nullptr;
-    return minecraft == nullptr || minecraft->gameSettings == nullptr || !minecraft->gameSettings->legacyUI;
+    if (minecraft == nullptr || minecraft->gameSettings == nullptr)
+        return true;
+    return !minecraft->gameSettings->legacyUI && !minecraft->gameSettings->newMainMenu;
 }
 
 void GuiSlotServer::drawBackground()
 {
     Minecraft *minecraft = parentGui != nullptr ? parentGui->getMinecraft() : nullptr;
-    if (parentGui != nullptr && (minecraft == nullptr || minecraft->gameSettings == nullptr || !minecraft->gameSettings->legacyUI))
+    if (parentGui != nullptr && (minecraft == nullptr || minecraft->gameSettings == nullptr || (!minecraft->gameSettings->legacyUI && !minecraft->gameSettings->newMainMenu)))
         parentGui->drawDefaultBackground();
 }
 

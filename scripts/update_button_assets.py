@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates the PS2 controller button texture atlas (buttons_ps2.png) from source icons,
+Generates the PS2 controller button texture atlas (resources/buttons_ps2.png) from source icons,
 updates assets.pak by injecting assets/gui/buttons_ps2.png, and generates Ps2ButtonAtlasData.h.
 """
 
@@ -79,7 +79,7 @@ def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
     src_dir = r'C:\Users\user\Downloads\botones'
     pak_path = os.path.join(repo_dir, 'assets.pak')
-    btn_png = os.path.join(repo_dir, 'buttons_ps2.png')
+    btn_png = os.path.join(repo_dir, 'resources', 'buttons_ps2.png')
     
     if not os.path.isdir(src_dir):
         print(f'[!] Source button directory not found: {src_dir}')

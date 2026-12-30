@@ -5,9 +5,8 @@
 <div align="center">
 
 # [OptiCraft Heritage Cocoazú](https://ocheritage.vercel.app/)
-### We don't love Java, Revive classic-era
 
-**An fork of OptiCraft Heritage..!!**
+**An fork of OptiCraft Heritage and [xeodeo's fork](https://github.com/xeodeo/OptiCraft-Heritage-XBOX-CLASSIC-Edition).. that reorganizes the internal code!!!**
 
 </div>
 

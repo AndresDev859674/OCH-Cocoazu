@@ -800,13 +800,14 @@ void GuiMultiplayer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     lagTooltip.clear();
     StringTranslate *translate = StringTranslate::getInstance();
     const bool legacyUi = mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI;
-    const bool drewPanorama = legacyUi &&
+    const bool menuBackground = legacyUi || (mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->newMainMenu);
+    const bool drewPanorama = menuBackground &&
     legacyDrawPanorama(mc, width, height, legacyScenePanoramaTimer(), partialTick, zLevel);
     if (!drewPanorama)
         drawDefaultBackground();
     else
         drawGradientRect(0, 0, width, height, static_cast<int_t>(0x14000000u), static_cast<int_t>(0x3c000000u));
-    if (legacyUi)
+    if (menuBackground)
     {
         drawHorizontalLine(0, width, 31, static_cast<int_t>(0x80ffffffu));
         drawHorizontalLine(0, width, height - 60, static_cast<int_t>(0x80ffffffu));
