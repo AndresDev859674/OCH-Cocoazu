@@ -25,6 +25,7 @@ struct CompiledModInfo
     bool enabled = false;
     bool removable = false;
     bool hasConfig = false;
+    bool added = false;
 };
 
 class ModManager
@@ -45,6 +46,11 @@ public:
 
     // Store / Catalog API (compiled internal mods + optional local mods/catalog.txt)
     std::vector<CompiledModInfo> getCatalogEntries() const;
+
+    // Registry of the mods compiled into the binary (add/remove at runtime).
+    std::vector<CompiledModInfo> getCompiledMods();
+    bool addCompiledMod(const std::string &id);
+    bool removeCompiledMod(const std::string &id);
 
     // .ochpack Pack Management
     void scanAndLoadPacks();

@@ -53,6 +53,9 @@ void GuiOtherSettingsOF::initGui()
 	enumOptions.push_back(EnumOptions::WEATHER);
 	enumOptions.push_back(EnumOptions::TIME);
 	enumOptions.push_back(EnumOptions::AUTOSAVE_TICKS);
+#if PLATFORM_PC
+	enumOptions.push_back(EnumOptions::DISCORD_RICH_PRESENCE);
+#endif
 #if PLATFORM_XBOX
 	enumOptions.push_back(EnumOptions::SHOW_COORDINATES);
 	enumOptions.push_back(EnumOptions::FULLBRIGHT);

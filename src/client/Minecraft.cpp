@@ -47,6 +47,9 @@
 #include <windows.h>
 #endif
 #include "platform/RenderAPI.h"
+#if PLATFORM_PC
+#include "pc/DiscordRichPresence.h"
+#endif
 #if PLATFORM_CLIENT_PAID_CHECK
 #include <thread>
 #endif
@@ -944,6 +947,10 @@ void Minecraft::shutdownMinecraftApplet()
         catch (...) {}
 
         MC_LOG_INFO("client", "Stopping!\n");
+
+#if PLATFORM_PC
+        DiscordRichPresence::shutdown();
+#endif
 
         try { changeWorld1(nullptr); } catch (...) {}
         // No habra mas runTick que vacie la cola diferida: borrar el jugador y
@@ -2343,6 +2350,10 @@ void Minecraft::runTick()
 {
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
+
+#if PLATFORM_PC
+    DiscordRichPresence::tick();
+#endif
 #if XBOX_AUTOPILOT
     if (autotest243Tick(this) || autotest245Tick(this))
         return;
@@ -3736,6 +3747,13 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     if (oldWorld != world && portalTeleporter != nullptr &&
         (oldWorld == nullptr || world == nullptr || oldWorld->getSaveHandler() != world->getSaveHandler()))
         portalTeleporter->clearDestinationCoordinateCache();
+
+#if PLATFORM_PC
+    if (world != nullptr && world->getWorldInfo() != nullptr && world->worldProvider != nullptr)
+        DiscordRichPresence::setWorld(world->getWorldInfo()->getWorldName(), world->worldProvider->worldType);
+    else
+        DiscordRichPresence::clearWorld();
+#endif
 #ifdef PS2_PLATFORM
     // A remote world has no local chunks or level data to save. More importantly,
     // forcing synchronous storage / threaded-I/O drains while the PS2 network stack

@@ -58,6 +58,47 @@ std::string modsSignatureForWorld()
 {
     return ModManager::getInstance().getEnabledModsSignature();
 }
+
+// Mods compiled into the binary, in the order the registry screen lists them.
+const std::vector<std::string> &compiledModIds()
+{
+    static const std::vector<std::string> ids = {
+        "reiminimap", "herobrine", "chococraft", "toomanyitems", "xray",
+        "dynamiclights", "strongholdlocator", "villagelocator", "serverutils",
+        "autologin",
+#ifdef PS2_PLATFORM
+        "ps2playlist",
+#endif
+        "adminmode",
+    };
+    return ids;
+}
+
+std::unique_ptr<IMod> createCompiledMod(const std::string &id)
+{
+    if (id == "reiminimap") return std::make_unique<ReiMinimapMod>();
+    if (id == "herobrine") return std::make_unique<HerobrineMod>();
+    if (id == "chococraft") return std::make_unique<ChocoCraftMod>();
+    if (id == "toomanyitems") return std::make_unique<TooManyItemsMod>();
+    if (id == "xray") return std::make_unique<XRayMod>();
+    if (id == "dynamiclights") return std::make_unique<DynamicLightsMod>();
+    if (id == "strongholdlocator") return std::make_unique<StrongholdLocatorMod>();
+    if (id == "villagelocator") return std::make_unique<VillageLocatorMod>();
+    if (id == "serverutils") return std::make_unique<ServerUtilsMod>();
+    if (id == "autologin") return std::make_unique<AutoLoginMod>();
+#ifdef PS2_PLATFORM
+    if (id == "ps2playlist") return std::make_unique<Ps2PlaylistMod>();
+#endif
+    if (id == "adminmode") return std::make_unique<AdminModeMod>();
+    return nullptr;
+}
+
+// These mods publish a global instance pointer from their constructor (or are
+// otherwise referenced directly), so they stay registered for the whole run.
+bool isAlwaysRegisteredCompiledMod(const std::string &id)
+{
+    return id == "herobrine" || id == "chococraft" || id == "adminmode";
+}
 } // namespace
 
 const char *ModManager::gameVersion()
@@ -286,6 +327,78 @@ void ModManager::registerMod(std::unique_ptr<IMod> mod)
     if (!mod)
         return;
     mods.push_back(std::move(mod));
+}
+
+std::vector<CompiledModInfo> ModManager::getCompiledMods()
+{
+    std::vector<CompiledModInfo> result;
+    result.reserve(compiledModIds().size());
+    for (const std::string &id : compiledModIds())
+    {
+        IMod *registered = getMod(id);
+        CompiledModInfo info;
+        info.id = id;
+        if (registered != nullptr)
+        {
+            info.name = registered->getName();
+            info.version = registered->getVersion();
+            info.description = registered->getDescription();
+            info.author = registered->getAuthor();
+            info.installed = true;
+        }
+        else
+        {
+            info.name = id;
+        }
+        info.added = registered != nullptr;
+        info.removable = registered != nullptr && registered->getPackPath().empty() &&
+            !isAlwaysRegisteredCompiledMod(id);
+        result.push_back(std::move(info));
+    }
+    return result;
+}
+
+bool ModManager::addCompiledMod(const std::string &id)
+{
+    if (getMod(id) != nullptr)
+        return false;
+
+    std::unique_ptr<IMod> mod = createCompiledMod(id);
+    if (mod == nullptr)
+        return false;
+
+    if (initialized && mc != nullptr)
+    {
+        try
+        {
+            mod->onInit(mc);
+        }
+        catch (...)
+        {
+            MC_LOG_WARN("mods", "Failed to initialize compiled mod: %s\n", id.c_str());
+        }
+    }
+    registerMod(std::move(mod));
+    save();
+    return true;
+}
+
+bool ModManager::removeCompiledMod(const std::string &id)
+{
+    if (isAlwaysRegisteredCompiledMod(id))
+        return false;
+
+    for (auto it = mods.begin(); it != mods.end(); ++it)
+    {
+        if ((*it)->getId() != id || !(*it)->getPackPath().empty())
+            continue;
+        if (createCompiledMod(id) == nullptr)
+            return false;
+        mods.erase(it);
+        save();
+        return true;
+    }
+    return false;
 }
 
 IMod *ModManager::getMod(const std::string &id)

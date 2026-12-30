@@ -106,7 +106,8 @@ else
     native17 = '1'
   endif
   common_args = ['-DMC_LOG_LEVEL=' + get_option('mc_log_level'),
-                 '-DOPTICRAFT_NATIVE17=' + native17]
+                 '-DOPTICRAFT_NATIVE17=' + native17,
+                 '-DOPTICRAFT_DISCORD_CLIENT_ID="' + get_option('opticraft_discord_client_id') + '"']
   if buildtype in ['debugoptimized', 'release', 'minsize']
     common_args += '-DNDEBUG'
   endif

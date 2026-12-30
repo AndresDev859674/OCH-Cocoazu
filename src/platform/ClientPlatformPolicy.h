@@ -12,7 +12,6 @@ namespace ClientPlatformPolicy
     int initialWidth();
     int initialHeight();
     std::string minecraftDirectory();
-    std::vector<std::string> storageRoots();
     // From erluza 574be913: candidate storage roots shown by the in-game file browser.
     std::vector<std::string> storageRoots();
     bool saveConverterUsesSavesSubdirectory();

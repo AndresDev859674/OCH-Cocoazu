@@ -386,7 +386,6 @@ bin/
 Beta1.7.3++ OptiJuegos/
 build/
 data/
-docs/
 mcbeta.zip
 ninja.exe
 # Keep the folder in fresh clones; ignore everything else in it

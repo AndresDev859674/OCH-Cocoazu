@@ -130,7 +130,7 @@ void GuiTexturePacks::initGui()
 		controlList.push_back(new GuiSmallButton(5, width / 2 - 154, height - 48, stringtranslate->translateKey("resourcePack.openFolder")));
 #endif
 		controlList.push_back(new GuiSmallButton(9, width / 2 + 4, height - 48, "Browse Files..."));
-		controlList.push_back(new GuiSmallButton(6, width / 2 - 100, height - 24, stringtranslate->translateKey("gui.done")));
+		controlList.push_back(new GuiSmallButton(6, width / 2 - 75, height - 24, stringtranslate->translateKey("gui.done")));
 	}
 	mc->texturePackList->updateAvailableTexturePacks();
 	std::unique_ptr<File> texturePackDirectory(File::open(*Minecraft::getMinecraftDir(), "texturepacks"));
@@ -441,8 +441,6 @@ void GuiTexturePacks::drawScreen(int_t i, int_t j, float_t f)
 			? (packsSpanish() ? "Cuadrado: descargar packs de internet" : "Square: download packs from the internet")
 			: (packsSpanish() ? "X: descargar packs de internet" : "X: download packs from the internet"),
 		width / 2 - 77, height - 26, 0x808080);
-#else
-	drawCenteredString(fontRenderer, stringtranslate->translateKey("resourcePack.folderInfo"), width / 2, height - 72, 0x808080);
 #endif
 #if PLATFORM_PC
 	if (!fileDialogMessage_.empty())

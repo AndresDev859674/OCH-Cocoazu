@@ -2,6 +2,9 @@
 #include "platform/Log.h"
 #include "GameSettings.h"
 #include "UiStrings.h"
+#if PLATFORM_PC
+#include "pc/DiscordRichPresence.h"
+#endif
 #include "legacy/LegacyLook.h"
 #include "java/String.h"
 #include "java/Arithmetic.h"
@@ -247,6 +250,7 @@ void GameSettings::setDefaults()
     ofBetterSnow = false;
     ofOpaqueIce = false;
     ofPocketOptimizations = false;
+    ofDiscordRichPresence = false;
     ofSwampColors = true;
     ofSmoothBiomes = true;
     ofRandomMobs = PLATFORM_OPTIFINE_RANDOM_MOBS != 0;
@@ -904,6 +908,10 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
         ofPocketOptimizations = !ofPocketOptimizations;
         reloadChunkRenderers();
     }
+    if (enumoptions == EnumOptions::DISCORD_RICH_PRESENCE)
+    {
+        setDiscordRichPresence(!ofDiscordRichPresence);
+    }
     if (enumoptions == EnumOptions::SWAMP_COLORS)
     {
         ofSwampColors = !ofSwampColors;
@@ -1319,6 +1327,8 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (ofOpaqueIce ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::POCKET_OPTIMIZATIONS)
         return s + (ofPocketOptimizations ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::DISCORD_RICH_PRESENCE)
+        return s + (ofDiscordRichPresence ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::SHOW_COORDINATES)
         return s + (showCoordinates ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::FULLBRIGHT)
@@ -1437,4 +1447,17 @@ float GameSettings::soundLevelFor(const std::string &soundName) const
 {
     const int c = soundCategoryOf(soundName);
     return c < SOUND_CATEGORY_COUNT ? soundVolume * soundCategoryVolume[c] : soundVolume;
+}
+
+bool GameSettings::isDiscordRichPresence()
+{
+    return ofDiscordRichPresence;
+}
+
+void GameSettings::setDiscordRichPresence(bool value)
+{
+    ofDiscordRichPresence = value;
+#if PLATFORM_PC
+    DiscordRichPresence::setEnabled(ofDiscordRichPresence);
+#endif
 }

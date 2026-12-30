@@ -25,6 +25,8 @@ public:
 	void setOptionFloatValue(const EnumOptions &enumoptions, float f) { setOptionFloatValue(&enumoptions, f); }
 	void setOptionValue(const EnumOptions *enumoptions, int_t i);
 	void setOptionValue(const EnumOptions &enumoptions, int_t i) { setOptionValue(&enumoptions, i); }
+	bool isDiscordRichPresence();
+	void setDiscordRichPresence(bool value);
 	float getOptionFloatValue(const EnumOptions *enumoptions);
 	float getOptionFloatValue(const EnumOptions &enumoptions) { return getOptionFloatValue(&enumoptions); }
 	bool getOptionOrdinalValue(const EnumOptions *enumoptions);
@@ -256,6 +258,7 @@ public:
 	bool ofBetterSnow;
 	bool ofOpaqueIce;
 	bool ofPocketOptimizations;
+	bool ofDiscordRichPresence;
 	bool ofSwampColors;
 	bool ofSmoothBiomes;
 	bool ofRandomMobs;

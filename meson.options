@@ -19,6 +19,9 @@ option('opticraft_msa_client_id', type: 'string',
        value: 'c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb',
        description: 'Microsoft identity platform client id for the login flow (empty = login unavailable)')
 
+option('opticraft_discord_client_id', type: 'string', value: '',
+       description: 'Discord application (client) id for Rich Presence (empty = feature unavailable)')
+
 # --- Desktop -----------------------------------------------------------------
 option('pc_legacy_build', type: 'boolean', value: false,
        description: 'Enable the 32-bit low-end PC renderer/profile (requires a 32-bit toolchain)')
