@@ -1,13 +1,15 @@
 name: CI
 
-# Desktop build matrix for the Meson build:
-#   Linux   - x86_64, ARMv8, ARMv9 (native runners), ARMv7 + NEON (cross)
-#   Windows - current and a Vista/7 target
-#   Darwin  - Intel x86_64 and Apple Silicon
-#   BSD     - FreeBSD, OpenBSD, NetBSD, DragonFlyBSD (VM actions)
+# Desktop build matrix for the Meson build.
 #
-# The console builds (PS2/Wii/Xbox) and the release packaging live in the
-# existing build.yml / deploy_release.yml.
+# Kept deliberately simple:
+#   - native runners (x86_64 and ARM64) for the main Linux builds;
+#   - one container per 32-bit Linux target instead of multiarch sysroots;
+#   - MinGW-w64 (msvcrt) on Windows, with the MinGW Python running Meson;
+#   - the two macOS images;
+#   - the BSD family is kept below as a commented block (niche, VM actions).
+#
+# The console builds (PS2/Wii/Xbox) and release packaging live elsewhere.
 
 on:
   push:
@@ -33,7 +35,7 @@ env:
     -Dmc_log_level=0
 
 jobs:
-  # ── Linux ──────────────────────────────────────────────────────────────────
+  # ── Linux on native runners ────────────────────────────────────────────────
   linux:
     name: Linux ${{ matrix.name }}
     runs-on: ${{ matrix.runs-on }}
@@ -45,15 +47,15 @@ jobs:
           - name: x86_64
             runs-on: ubuntu-26.04
             artifact: linux-x86_64
-            march: ""
+            arch: ""
           - name: ARM64 (ARMv8)
             runs-on: ubuntu-26.04-arm
             artifact: linux-arm64-v8
-            march: "-march=armv8-a"
+            arch: "-march=armv8-a"
           - name: ARM64 (ARMv9)
             runs-on: ubuntu-26.04-arm
             artifact: linux-arm64-v9
-            march: "-march=armv9-a"
+            arch: "-march=armv9-a"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,10 +72,10 @@ jobs:
       - name: Configure
         run: |
           # -march goes through the project option, not CFLAGS: Meson runs its
-          # compiler checks at setup time, and an ARMv9-flagged check binary
-          # must not be executed on an ARMv8 runner.
+          # compiler checks at setup time and must not execute ARMv9 code on
+          # an ARMv8 runner.
           CC=clang CXX=clang++ \
-            meson setup build $MESON_ARGS -Dpc_arch_flags="${{ matrix.march }}"
+            meson setup build $MESON_ARGS -Dpc_arch_flags="${{ matrix.arch }}"
 
       - name: Build
         run: meson compile -C build
@@ -85,123 +87,68 @@ jobs:
           path: bin/Release
           if-no-files-found: error
 
-  # ── Linux ARMv7 (NEON), cross-compiled ────────────────────────────────────
-  linux-armv7:
-    name: Linux ARMv7 (NEON, cross)
+  # ── Linux 32-bit in target-arch containers ────────────────────────────────
+  linux-32bit:
+    name: Linux ${{ matrix.name }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x86
+            platform: linux/386
+            image: i386/debian:trixie
+            qemu: false
+            arch: "-msse2 -mfpmath=sse"
+            extra: ""
+            artifact: linux-x86
+          - name: ARMv7 (NEON)
+            platform: linux/arm/v7
+            image: debian:trixie
+            qemu: true
+            arch: "-march=armv7-a -mfpu=neon -mfloat-abi=hard"
+            # QEMU-emulated: keep the optimization level low so the build finishes.
+            extra: "-Doptimization=1"
+            artifact: linux-armv7-neon
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install cross toolchain, QEMU and debootstrap
+      - name: Set up QEMU
+        if: matrix.qemu
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
+
+      - name: Build in container
+        # The container gives a native userland for the target, so the GL/X11/
+        # ALSA development packages are simply the target's own. No multiarch.
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            meson ninja-build pkg-config \
-            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
-            qemu-user-binfmt debootstrap binfmt-support
-
-      - name: Create armhf sysroot
-        # Registering armhf as a second architecture on top of the host install
-        # fails: archive.ubuntu.com and ports.ubuntu.com carry different
-        # revisions of the same packages (libasound2-data, libpulse0, ...), and
-        # apt refuses the mix. The 32-bit ARM headers and libraries therefore
-        # live in their own root; only the package installation runs under
-        # QEMU, the game itself is cross-compiled at full speed.
-        run: |
-          . /etc/os-release
-          sudo debootstrap --arch=armhf --foreign --variant=minbase \
-            "$VERSION_CODENAME" /opt/armhf http://ports.ubuntu.com/ubuntu-ports
-          QEMU_ARM=$(find /usr -name 'qemu-arm-static' 2>/dev/null | head -n1)
-          [ -n "$QEMU_ARM" ] || QEMU_ARM=$(find /usr -name 'arm-binfmt-P' 2>/dev/null | head -n1)
-          sudo cp "$QEMU_ARM" /opt/armhf/usr/bin/qemu-arm-static
-          sudo chroot /opt/armhf /debootstrap/debootstrap --second-stage
-          sudo chroot /opt/armhf apt-get update
-          sudo chroot /opt/armhf apt-get install -y --no-install-recommends \
-            libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
-            libxkbcommon-dev libasound2-dev libpulse-dev \
-            libwayland-dev wayland-protocols
-
-      - name: Write pkg-config wrapper and cross file
-        run: |
-          cat > /tmp/armhf-pkg-config <<'EOF'
-          #!/bin/sh
-          export PKG_CONFIG_SYSROOT_DIR=/opt/armhf
-          export PKG_CONFIG_LIBDIR=/opt/armhf/usr/lib/arm-linux-gnueabihf/pkgconfig:/opt/armhf/usr/lib/pkgconfig:/opt/armhf/usr/share/pkgconfig
-          exec pkg-config "$@"
-          EOF
-          chmod +x /tmp/armhf-pkg-config
-          cat > armv7-linux.ini <<'EOF'
-          [binaries]
-          c = 'arm-linux-gnueabihf-gcc'
-          cpp = 'arm-linux-gnueabihf-g++'
-          ar = 'arm-linux-gnueabihf-ar'
-          strip = 'arm-linux-gnueabihf-strip'
-          pkg-config = '/tmp/armhf-pkg-config'
-
-          [host_machine]
-          system = 'linux'
-          cpu_family = 'arm'
-          cpu = 'armv7'
-          endian = 'little'
-          EOF
-
-      - name: Configure
-        run: |
-          meson setup build --cross-file armv7-linux.ini $MESON_ARGS \
-            -Dc_args="-march=armv7-a -mfpu=neon -mfloat-abi=hard" \
-            -Dcpp_args="-march=armv7-a -mfpu=neon -mfloat-abi=hard"
-
-      - name: Build
-        run: meson compile -C build
+          docker run --rm --platform ${{ matrix.platform }} \
+            --dns 8.8.8.8 --dns 1.1.1.1 \
+            -v "$PWD:/work" -w /work ${{ matrix.image }} bash -c '
+              set -e
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential meson ninja-build pkg-config python3 \
+                libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
+                libxkbcommon-dev libasound2-dev libpulse-dev \
+                libwayland-dev wayland-protocols
+              meson setup build --buildtype=release ${{ matrix.extra }} -Dplatform=pc -Dmc_log_level=0 \
+                -Dc_args="${{ matrix.arch }}" -Dcpp_args="${{ matrix.arch }}"
+              meson compile -C build
+            '
+          sudo chown -R "$(id -u):$(id -g)" bin build
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: opticraft-linux-armv7-neon
+          name: opticraft-${{ matrix.artifact }}
           path: bin/Release
           if-no-files-found: error
 
-  # ── Linux x86 (32-bit) ────────────────────────────────────────────────────
-  linux-x86:
-    name: Linux x86 (32-bit)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Build in an i386 container
-        # The i386 container gives a native 32-bit userland, so the GL/X11/
-        # ALSA development packages are the 32-bit ones; no multilib juggling.
-        # The host kernel runs i386 binaries directly.
-        run: |
-          # The runner's resolver is a 127.0.0.53 stub, unreachable from the
-          # container namespace; point the container at public resolvers.
-          docker run --rm --dns 8.8.8.8 --dns 1.1.1.1 \
-            -v "$PWD:/work" -w /work i386/debian:trixie bash -c '
-            set -e
-            apt-get update
-            apt-get install -y --no-install-recommends \
-              build-essential meson ninja-build pkg-config python3 \
-              libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
-              libxkbcommon-dev libasound2-dev libpulse-dev \
-              libwayland-dev wayland-protocols
-            meson setup build32 --buildtype=release -Dplatform=pc -Dmc_log_level=0 \
-              -Dc_args="-msse2 -mfpmath=sse" -Dcpp_args="-msse2 -mfpmath=sse"
-            meson compile -C build32
-          '
-          sudo chown -R "$(id -u):$(id -g)" bin build32
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: opticraft-linux-x86
-          path: bin/Release
-          if-no-files-found: error
-
-  # ── Windows ───────────────────────────────────────────────────────────────
+  # ── Windows (MinGW-w64, msvcrt) ────────────────────────────────────────────
   windows:
     name: Windows ${{ matrix.name }}
     runs-on: windows-2025
@@ -266,9 +213,8 @@ jobs:
       - name: Install Meson
         shell: msys2 {0}
         # Meson must run on the MinGW Python, not the MSYS one, or it refuses
-        # to drive a MinGW compiler ("msys/python ... but you are in a MinGW
-        # environment"). Some MinGW repos no longer ship python-pip, so fall
-        # back to get-pip.py fetched by the interpreter itself.
+        # to drive a MinGW compiler. Some MinGW repos no longer ship python-pip,
+        # so fall back to get-pip.py fetched by the interpreter itself.
         run: |
           if ! python -m pip --version; then
             python -c "import urllib.request; urllib.request.urlretrieve('https://bootstrap.pypa.io/get-pip.py', 'get-pip.py')"
@@ -365,8 +311,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install build dependencies
-        run: |
-          brew install meson ninja
+        run: brew install meson ninja
 
       - name: Configure
         run: |
@@ -390,89 +335,69 @@ jobs:
           path: bin/Release
           if-no-files-found: error
 
-  # ── BSD family ────────────────────────────────────────────────────────────
-  # `uses:` cannot take a matrix expression, so each BSD gets its own job.
-  # The vmactions/* actions boot the system in a VM, run `prepare`, then
-  # `run`, with the checked-out workspace shared. Package names differ per
-  # system and may need trimming when a port changes.
-  freebsd:
-    name: FreeBSD
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: vmactions/freebsd-vm@v1
-        with:
-          prepare: |
-            pkg install -y meson ninja python3 pkgconf git \
-              mesa-libs libglvnd libX11 libXext libXrandr libXi libxkbfile \
-              alsa-lib pulseaudio
-          run: |
-            meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
-            meson compile -C build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opticraft-freebsd
-          path: bin/Release
-          if-no-files-found: error
-
-  openbsd:
-    name: OpenBSD
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: vmactions/openbsd-vm@v1
-        with:
-          prepare: |
-            pkg_add meson ninja python3 pkgconf git xkbcommon mesa pulseaudio
-          run: |
-            meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
-            meson compile -C build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opticraft-openbsd
-          path: bin/Release
-          if-no-files-found: error
-
-  netbsd:
-    name: NetBSD
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: vmactions/netbsd-vm@v1
-        with:
-          prepare: |
-            pkgin -y install meson ninja-build python3 pkgconf git \
-              mesa libX11 libXext libXrandr libXi xkbfile \
-              alsa-lib pulseaudio
-          run: |
-            meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
-            meson compile -C build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opticraft-netbsd
-          path: bin/Release
-          if-no-files-found: error
-
-  dragonflybsd:
-    name: DragonFlyBSD
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - uses: vmactions/dragonflybsd-vm@v1
-        with:
-          prepare: |
-            pkg install -y meson ninja python3 pkgconf git \
-              mesa-libs libX11 libXext libXrandr libXi libxkbfile \
-              alsa-lib pulseaudio
-          run: |
-            meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
-            meson compile -C build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opticraft-dragonflybsd
-          path: bin/Release
-          if-no-files-found: error
+  # ── BSD family (commented out: niche, needs VM actions) ───────────────────
+  # Re-enable one block at a time; each vmactions action boots a real VM with
+  # the workspace shared. `git` is needed by scripts/meson/fetch_deps.py, and
+  # `uses:` cannot be a matrix expression, hence one job per system.
+  #
+  # freebsd:
+  #   name: FreeBSD
+  #   runs-on: ubuntu-26.04
+  #   timeout-minutes: 90
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: vmactions/freebsd-vm@v1
+  #       with:
+  #         prepare: |
+  #           pkg install -y meson ninja python3 pkgconf git \
+  #             mesa-libs libglvnd libX11 libXext libXrandr libXi libxkbfile \
+  #             alsa-lib pulseaudio
+  #         run: |
+  #           meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
+  #           meson compile -C build
+  #
+  # openbsd:
+  #   name: OpenBSD
+  #   runs-on: ubuntu-26.04
+  #   timeout-minutes: 90
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: vmactions/openbsd-vm@v1
+  #       with:
+  #         prepare: |
+  #           pkg_add meson ninja python3 pkgconf git xkbcommon mesa pulseaudio
+  #         run: |
+  #           meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
+  #           meson compile -C build
+  #
+  # netbsd:
+  #   name: NetBSD
+  #   runs-on: ubuntu-26.04
+  #   timeout-minutes: 90
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: vmactions/netbsd-vm@v1
+  #       with:
+  #         prepare: |
+  #           pkgin -y install meson ninja-build python3 pkgconf git \
+  #             mesa libX11 libXext libXrandr libXi xkbfile \
+  #             alsa-lib pulseaudio
+  #         run: |
+  #           meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
+  #           meson compile -C build
+  #
+  # dragonflybsd:
+  #   name: DragonFlyBSD
+  #   runs-on: ubuntu-26.04
+  #   timeout-minutes: 90
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: vmactions/dragonflybsd-vm@v1
+  #       with:
+  #         prepare: |
+  #           pkg install -y meson ninja python3 pkgconf git \
+  #             mesa-libs libX11 libXext libXrandr libXi libxkbfile \
+  #             alsa-lib pulseaudio
+  #         run: |
+  #           meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
+  #           meson compile -C build
