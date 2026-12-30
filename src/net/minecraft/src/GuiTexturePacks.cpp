@@ -2,6 +2,7 @@
 #include "GuiTexturePackSlot.h"
 #include "GuiSmallButton.h"
 #include "GuiButton.h"
+#include "GuiFileBrowser.h"
 #include "StringTranslate.h"
 #include "TexturePackList.h"
 #include "TexturePackBase.h"
@@ -53,7 +54,6 @@ const char *downloadLabel()
 	return packsSpanish() ? "Descargar de internet" : "Download from the internet";
 }
 
-#if PLATFORM_PC
 std::string texturePackFileName(const std::string &path)
 {
 	const std::size_t separator = path.find_last_of("/\\");
@@ -89,26 +89,6 @@ bool copyFileToDir(const std::string &src, const std::string &dstDir, std::strin
 	}
 	return true;
 }
-
-std::string runOpenFileDialog(const std::string &title, const std::string &startDir)
-{
-	std::string cmd = "zenity --file-selection --title='" + title + "'";
-	if (!startDir.empty())
-		cmd += " --filename='" + startDir + "/'";
-	cmd += " 2>/dev/null";
-	FILE *pipe = popen(cmd.c_str(), "r");
-	if (pipe == nullptr)
-		return std::string();
-	char buffer[4096];
-	std::string out;
-	while (fgets(buffer, sizeof(buffer), pipe) != nullptr)
-		out += buffer;
-	pclose(pipe);
-	while (!out.empty() && (out.back() == '\n' || out.back() == '\r'))
-		out.pop_back();
-	return out;
-}
-#endif
 }
 
 GuiTexturePacks::GuiTexturePacks(GuiScreen *guiscreen)
@@ -149,12 +129,8 @@ void GuiTexturePacks::initGui()
 #else
 		controlList.push_back(new GuiSmallButton(5, width / 2 - 154, height - 48, stringtranslate->translateKey("resourcePack.openFolder")));
 #endif
-#if PLATFORM_PC
-		controlList.push_back(new GuiSmallButton(9, width / 2 - 154, height - 24, "Choose File..."));
-		controlList.push_back(new GuiSmallButton(6, width / 2 + 4,   height - 24, stringtranslate->translateKey("gui.done")));
-#else
-		controlList.push_back(new GuiSmallButton(6, width / 2 + 4,   height - 48, stringtranslate->translateKey("gui.done")));
-#endif
+		controlList.push_back(new GuiSmallButton(9, width / 2 + 4, height - 48, "Browse Files..."));
+		controlList.push_back(new GuiSmallButton(6, width / 2 - 100, height - 24, stringtranslate->translateKey("gui.done")));
 	}
 	mc->texturePackList->updateAvailableTexturePacks();
 	std::unique_ptr<File> texturePackDirectory(File::open(*Minecraft::getMinecraftDir(), "texturepacks"));
@@ -466,7 +442,7 @@ void GuiTexturePacks::drawScreen(int_t i, int_t j, float_t f)
 			: (packsSpanish() ? "X: descargar packs de internet" : "X: download packs from the internet"),
 		width / 2 - 77, height - 26, 0x808080);
 #else
-	drawCenteredString(fontRenderer, stringtranslate->translateKey("resourcePack.folderInfo"), width / 2 - 77, height - 26,   0x808080);
+	drawCenteredString(fontRenderer, stringtranslate->translateKey("resourcePack.folderInfo"), width / 2, height - 72, 0x808080);
 #endif
 #if PLATFORM_PC
 	if (!fileDialogMessage_.empty())
@@ -484,14 +460,20 @@ void GuiTexturePacks::updateScreen()
 
 void GuiTexturePacks::choosePackFile()
 {
-#if PLATFORM_PC
-	fileDialogMessage_.clear();
-	const std::string filePath = runOpenFileDialog("Select Texture Pack", fileLocation);
-	if (filePath.empty())
-		return;
+	mc->displayGuiScreen(new GuiFileBrowser(this,
+		[](void *userData, const std::string &path) {
+			static_cast<GuiTexturePacks *>(userData)->acceptBrowserFile(path);
+		},
+		this, {".zip", ".ochpack"}, "Load Texture Pack"));
+}
 
+void GuiTexturePacks::acceptBrowserFile(const std::string &path)
+{
+	if (path.empty())
+		return;
+	fileDialogMessage_.clear();
 	std::string copyError;
-	if (!copyFileToDir(filePath, fileLocation, copyError))
+	if (!copyFileToDir(path, fileLocation, copyError))
 	{
 		fileDialogMessage_ = copyError;
 		return;
@@ -499,7 +481,6 @@ void GuiTexturePacks::choosePackFile()
 
 	if (mc != nullptr && mc->texturePackList != nullptr)
 		mc->texturePackList->updateAvailableTexturePacks();
-#endif
 }
 
 void GuiTexturePacks::pollPackFileDialog()

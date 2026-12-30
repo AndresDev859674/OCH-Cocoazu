@@ -13,6 +13,12 @@ fs = import('fs')
 py = import('python').find_installation('python3')
 cc = meson.get_compiler('c')
 cpp = meson.get_compiler('cpp')
+
+add_project_arguments(
+  cpp.get_supported_arguments('-Wno-inconsistent-missing-override'),
+  language: 'cpp'
+)
+
 src_root = meson.project_source_root()
 
 # Platform dispatch, mirroring the CMake toolchain files: the generated cross

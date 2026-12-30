@@ -3,6 +3,7 @@
 #include "GuiScreen.h"
 #include <memory>
 #include <string>
+#include <vector>
 
 class GuiTexturePackSlot;
 struct GuiTexturePackDialogState;
@@ -23,6 +24,7 @@ public:
 	bool usesSpecializedMenuNavigation() const override;
 	// GuiYesNo answer for "delete this pack?" (Triangle / Y on a pack row).
 	void confirmClicked(bool confirmed, int_t id) override;
+	void acceptBrowserFile(const std::string &path);
 
 protected:
 	void actionPerformed(GuiButton *button) override;

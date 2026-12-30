@@ -1,4 +1,34 @@
-# OptiCraft Heritage
+<p align="center">
+  <img src="resources/logo/title.svg" width="480" alt="OptiCraft">
+</p>
+
+<div align="center">
+
+# [OptiCraft Heritage Cocoazú](https://ocheritage.vercel.app/)
+### We don't love Java, Revive classic-era
+
+**An fork of OptiCraft Heritage..!!**
+
+</div>
+
+> This is a heavy focused Opticraft Heritage for PC
+
+OptiCraft Heritage Cocoazú! its a Modified Opticraft Heritage Edition for QoL improvements and balancing the game and improving the performance for PC, and esthetic options... It is heavily designed for Linux - you can try it on Windows, And of Course... MacOS! and BSD-like systems
+
+In the Future, the Project will add blocks and items and more!
+
+This project is also a version of Minecraft that I would like...
+
+---
+
+> [!NOTE]
+> ### Independent Clean-Room Architecture & Original Implementation
+>
+> **OptiCraft Heritage is an entirely independent, clean-room C++ reimplementation** engineered from the ground up to bring classic voxel sandbox gameplay to constrained and legacy console hardware.
+>
+> - **Zero Proprietary Code:** This repository contains **no proprietary source code, decompiled binaries, or protected assets** from Mojang Studios, Microsoft, or 4J Studios.
+> - **Substantially Distinct Runtime:** The custom engine architecture, custom memory allocators, input dispatchers, networking subsystems, and bespoke hardware-level rendering pipelines (PS2 VU1/GS, Wii GX, 3DS PICA200, PC OpenGL) represent original technical engineering.
+> - **Observable Behavioral Compatibility:** Gameplay parity and protocol interoperation are achieved strictly through observable behavior, documented community standards, and independently authored logic, making the codebase structurally distinct, compliant, and legitimate.
 
 OptiCraft Heritage is a heavily modified, clean-room C++ implementation of classic Minecraft-era gameplay designed around portability, low-end hardware, and console-specific optimization.
 
@@ -47,8 +77,6 @@ apps/OptiCraft/
 ```
 
 ### Original Xbox
-
-<p align="center"><img src="scripts/xbox/media/cover.png" alt="OptiCraft by xeodeo — Xbox" width="256"></p>
 
 The Xbox build targets the retail console (733 MHz Pentium III, 64 MB, NV2A) and runs both on hardware and in [xemu](https://xemu.app). It is compiled with Visual Studio 2022 (C++17, `/arch:SSE`) and linked against the Xbox Development Kit (XDK 5849).
 
