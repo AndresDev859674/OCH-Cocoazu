@@ -1,6 +1,6 @@
 #include "LegacyOptionLabel.h"
 
-#include "net/minecraft/src/FontRenderer.h"
+#include "net/minecraft/src/render/FontRenderer.h"
 
 void legacyDrawOptionLabel(FontRenderer *font, const std::string &text, int_t x, int_t y)
 {

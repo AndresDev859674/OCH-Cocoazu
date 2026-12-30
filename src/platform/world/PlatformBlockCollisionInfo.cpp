@@ -6,8 +6,8 @@
 #include <cmath>
 #include <cstdint>
 
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/Material.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/blocks/Material.h"
 #include "platform/world/PlatformBlockCollisionMath.h"
 
 namespace

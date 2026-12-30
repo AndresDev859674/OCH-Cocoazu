@@ -1,13 +1,13 @@
 #pragma once
 
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/BlockCrops.h"
-#include "net/minecraft/src/Item.h"
-#include "net/minecraft/src/ItemBlock.h"
-#include "net/minecraft/src/ItemFood.h"
-#include "net/minecraft/src/ItemSeeds.h"
-#include "net/minecraft/src/ItemArmor.h"
-#include "net/minecraft/src/BlockFlower.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/blocks/BlockCrops.h"
+#include "net/minecraft/src/items/Item.h"
+#include "net/minecraft/src/items/ItemBlock.h"
+#include "net/minecraft/src/items/ItemFood.h"
+#include "net/minecraft/src/items/ItemSeeds.h"
+#include "net/minecraft/src/items/ItemArmor.h"
+#include "net/minecraft/src/blocks/BlockFlower.h"
 
 class BlockGysahlGreens : public BlockCrops
 {

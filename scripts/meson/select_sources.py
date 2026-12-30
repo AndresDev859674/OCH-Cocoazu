@@ -64,13 +64,13 @@ JAVA_NETWORK = re.compile(r"[/\\]java[/\\]JavaNetwork\.cpp$")
 # StrictMath ordering: Java StrictMath/fdlibm must reproduce the jar bit for bit.
 STRICT_FILES = [
     "src/java/StrictMathCompat.cpp",
-    "src/net/minecraft/src/Nether1165Noise.cpp",
-    "src/net/minecraft/src/Nether1165Generator.cpp",
-    "src/net/minecraft/src/Nether1165Features.cpp",
+    "src/net/minecraft/src/worldgen/Nether1165Noise.cpp",
+    "src/net/minecraft/src/worldgen/Nether1165Generator.cpp",
+    "src/net/minecraft/src/worldgen/Nether1165Features.cpp",
 ]
 STRICT_EXTRA_XBOX = [
-    "src/net/minecraft/src/Terrain1710.cpp",
-    "src/net/minecraft/src/GenLayer1710.cpp",
+    "src/net/minecraft/src/worldgen/Terrain1710.cpp",
+    "src/net/minecraft/src/worldgen/GenLayer1710.cpp",
 ]
 
 MINIZIP = [

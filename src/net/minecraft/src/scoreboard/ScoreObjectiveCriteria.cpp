@@ -2,10 +2,10 @@
 
 #include <cmath>
 
-#include "net/minecraft/src/EntityPlayer.h"
-#include "net/minecraft/src/MathHelper.h"
-#include "net/minecraft/src/StatBase.h"
-#include "net/minecraft/src/StatList.h"
+#include "net/minecraft/src/entities/EntityPlayer.h"
+#include "net/minecraft/src/util/MathHelper.h"
+#include "net/minecraft/src/stats/StatBase.h"
+#include "net/minecraft/src/stats/StatList.h"
 
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::DUMMY = nullptr;
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::DEATH_COUNT = nullptr;

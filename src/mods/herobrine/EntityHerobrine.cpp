@@ -2,15 +2,15 @@
 #include "HerobrineMod.h"
 #include "mods/ModManager.h"
 
-#include "net/minecraft/src/AttributeInstance.h"
-#include "net/minecraft/src/SharedMonsterAttributes.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/Item.h"
-#include "net/minecraft/src/EntityPlayer.h"
-#include "net/minecraft/src/NBTTagCompound.h"
-#include "net/minecraft/src/Vec3D.h"
-#include "net/minecraft/src/MathHelper.h"
+#include "net/minecraft/src/attributes/AttributeInstance.h"
+#include "net/minecraft/src/attributes/SharedMonsterAttributes.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/items/Item.h"
+#include "net/minecraft/src/entities/EntityPlayer.h"
+#include "net/minecraft/src/nbt/NBTTagCompound.h"
+#include "net/minecraft/src/util/Vec3D.h"
+#include "net/minecraft/src/util/MathHelper.h"
 
 #include <cmath>
 

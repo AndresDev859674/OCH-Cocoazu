@@ -4,15 +4,15 @@
 
 #include <algorithm>
 
-#include "net/minecraft/src/BiomeGenBase.h"
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/XRayMode.h"
-#include "net/minecraft/src/ChunkCache.h"
-#include "net/minecraft/src/ExtendedBlockStorage.h"
-#include "net/minecraft/src/Material.h"
-#include "net/minecraft/src/NibbleArray.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/WorldProvider.h"
+#include "net/minecraft/src/world/BiomeGenBase.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/util/XRayMode.h"
+#include "net/minecraft/src/world/ChunkCache.h"
+#include "net/minecraft/src/world/ExtendedBlockStorage.h"
+#include "net/minecraft/src/blocks/Material.h"
+#include "net/minecraft/src/world/NibbleArray.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/world/WorldProvider.h"
 #include "pc/render/PcLegacyBlockRenderInfo.h"
 #include "pc/tuning/PcLegacyTuning.h"
 

@@ -3,8 +3,8 @@
 #include "platform/ClientProfilerBackend.h"
 
 #include "platform/Log.h"
-#include "net/minecraft/src/RenderGlobal.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/render/RenderGlobal.h"
+#include "net/minecraft/src/world/World.h"
 #include "ps2/render/Ps2Tuning.h"
 #include "ps2/diagnostics/Ps2OptimizationValidation.h"
 

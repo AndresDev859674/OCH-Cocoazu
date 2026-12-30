@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/StructureBoundingBox.h"
+#include "net/minecraft/src/structures/StructureBoundingBox.h"
 
 namespace StructureReservation
 {

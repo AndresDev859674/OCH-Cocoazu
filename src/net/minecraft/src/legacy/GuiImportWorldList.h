@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GuiScreen.h"
-#include "WorldPackReader.h"
+#include "gui/GuiScreen.h"
+#include "world/WorldPackReader.h"
 
 #include <memory>
 #include <string>

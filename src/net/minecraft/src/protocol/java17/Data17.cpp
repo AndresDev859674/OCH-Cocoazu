@@ -1,11 +1,11 @@
 #include "protocol/java17/Data17.h"
 
-#include "CompressedStreamTools.h"
-#include "ItemStack.h"
-#include "NBTTagCompound.h"
-#include "NetClientHandler.h"
-#include "Packet.h"
-#include "Packet250CustomPayload.h"
+#include "nbt/CompressedStreamTools.h"
+#include "items/ItemStack.h"
+#include "nbt/NBTTagCompound.h"
+#include "network/NetClientHandler.h"
+#include "network/Packet.h"
+#include "network/Packet250CustomPayload.h"
 #include "java/String.h"
 #include "platform/Log.h"
 

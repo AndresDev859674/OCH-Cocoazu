@@ -2,8 +2,8 @@
 
 #include <string>
 #include <vector>
-#include "ChunkCoordinates.h"
-#include "ChatComponent.h"
+#include "world/ChunkCoordinates.h"
+#include "gui/ChatComponent.h"
 
 class EntityPlayer;
 class Minecraft;

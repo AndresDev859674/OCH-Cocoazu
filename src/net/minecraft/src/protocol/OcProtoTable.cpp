@@ -5,8 +5,8 @@
 #include "protocol/ProtocolRegistry.h"
 
 #ifndef PROTOCOL_STANDALONE_TEST
-#include "GameResources.h"
-#include "Minecraft.h"
+#include "core/GameResources.h"
+#include "core/Minecraft.h"
 #include "java/File.h"
 #include "platform/Log.h"
 #include "platform/Resources.h"

@@ -3,11 +3,11 @@
 #include "LegacyOptionsPanel.h"
 #include "LegacyUiTexture.h"
 
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/HudSafeArea.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/RenderEngine.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/HudSafeArea.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/render/RenderEngine.h"
 #include "platform/RenderAPI.h"
 
 #include <algorithm>

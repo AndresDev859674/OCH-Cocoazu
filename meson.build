@@ -219,15 +219,15 @@ else
   # source package is skipped with a status message instead of failing.
   if fs.is_dir('tests')
     foreach t : [
-      ['IntCacheTests', ['tests/IntCacheTests.cpp', 'src/net/minecraft/src/IntCache.cpp'], []],
+      ['IntCacheTests', ['tests/IntCacheTests.cpp', 'src/net/minecraft/src/worldgen/IntCache.cpp'], []],
       ['Ps2MatrixStackTests', ['tests/Ps2MatrixStackTests.cpp', 'src/ps2/render/Ps2MatrixStack.cpp'], ['-DPS2_PLATFORM=1', '-DMC_LOG_LEVEL=0']],
       ['MathHelperFloorTests', ['tests/MathHelperFloorTests.cpp'], []],
-      ['StructureReservationTests', ['tests/StructureReservationTests.cpp', 'src/net/minecraft/src/StructureBoundingBox.cpp'], []],
+      ['StructureReservationTests', ['tests/StructureReservationTests.cpp', 'src/net/minecraft/src/structures/StructureBoundingBox.cpp'], []],
       ['WiiContainerCursorPolicyTests', ['tests/WiiContainerCursorPolicyTests.cpp'], []],
       ['Ps2LightFactorCacheTests', ['tests/Ps2LightFactorCacheTests.cpp', 'src/ps2/render/Ps2RenderLighting.cpp', 'src/ps2/render/Ps2MatrixStack.cpp'], ['-DPS2_PLATFORM=1', '-DMC_LOG_LEVEL=0']],
       ['WorldClientEntityIdentityTests', ['tests/WorldClientEntityIdentityTests.cpp'], []],
-      ['JavaHashSetTests', ['tests/JavaHashSetTests.cpp', 'src/net/minecraft/src/ChunkCoordIntPair.cpp'], []],
-      ['LocalStatsFormatTests', ['tests/LocalStatsFormatTests.cpp', 'src/net/minecraft/src/LocalStatsFormat.cpp'], []],
+      ['JavaHashSetTests', ['tests/JavaHashSetTests.cpp', 'src/net/minecraft/src/world/ChunkCoordIntPair.cpp'], []],
+      ['LocalStatsFormatTests', ['tests/LocalStatsFormatTests.cpp', 'src/net/minecraft/src/stats/LocalStatsFormat.cpp'], []],
       ['PcLegacyBlockCollisionMathTests', ['tests/PcLegacyBlockCollisionMathTests.cpp'], []],
       ['EndDragonSpawnPolicyTests', ['tests/EndDragonSpawnPolicyTests.cpp'], []],
       ['ChunkMemoryPolicyTests', ['tests/ChunkMemoryPolicyTests.cpp'], ['-DPS2_PLATFORM=1', '-DMC_LOG_LEVEL=0']],

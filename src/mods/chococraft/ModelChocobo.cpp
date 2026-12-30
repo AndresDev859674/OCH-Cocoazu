@@ -1,8 +1,8 @@
 #include "ModelChocobo.h"
 #include "EntityChocobo.h"
 
-#include "net/minecraft/src/Entity.h"
-#include "net/minecraft/src/MathHelper.h"
+#include "net/minecraft/src/entities/Entity.h"
+#include "net/minecraft/src/util/MathHelper.h"
 
 #include <cmath>
 

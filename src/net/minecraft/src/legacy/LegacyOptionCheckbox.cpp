@@ -5,8 +5,8 @@
 #include "LegacyOptionStyle.h"
 #include "LegacyUiTexture.h"
 #include "LegacyUiTheme.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/core/Minecraft.h"
 
 namespace
 {

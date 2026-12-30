@@ -1,4 +1,4 @@
-#include "net/minecraft/src/SoundManager.h"
+#include "net/minecraft/src/sound/SoundManager.h"
 #include "platform/Log.h"
 
 #if defined(NO_SOUND)
@@ -31,7 +31,7 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #else
 
 
-#include "net/minecraft/src/SoundManager.h"
+#include "net/minecraft/src/sound/SoundManager.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -51,9 +51,9 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include "pc/external/stb_vorbis.h"
 #include "platform/audio/VorbisAssetOpen.h"
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/EntityLivingBase.h"
-#include "net/minecraft/src/SoundPoolEntry.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/entities/EntityLivingBase.h"
+#include "net/minecraft/src/sound/SoundPoolEntry.h"
 #include "platform/audio/AudioAssetFormat.h"
 #include "platform/audio/AudioSpatialization.h"
 #include "wii/WiiEarlyInit.h"

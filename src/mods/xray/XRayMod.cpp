@@ -1,12 +1,12 @@
 #include "mods/xray/XRayMod.h"
 
-#include "Minecraft.h"
-#include "RenderGlobal.h"
-#include "net/minecraft/src/EntityPlayerSP.h"
-#include "net/minecraft/src/GuiIngame.h"
-#include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/XRayMode.h"
+#include "core/Minecraft.h"
+#include "render/RenderGlobal.h"
+#include "net/minecraft/src/entities/EntityPlayerSP.h"
+#include "net/minecraft/src/gui/GuiIngame.h"
+#include "net/minecraft/src/sound/SoundManager.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/util/XRayMode.h"
 
 #if PLATFORM_PS2
 #include "ps2/input/Ps2PadState.h"

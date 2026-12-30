@@ -382,7 +382,7 @@ def parse_block_report(block_cpp: Path, index_to_icon: dict[int, str]) -> list[d
             "block": label.group(1) if label else var,
             "legacyIndex": index,
             "icon152": index_to_icon.get(index, "NO DIRECT ATLAS MATCH"),
-            "source": f"src/net/minecraft/src/Block.cpp:{line_no}",
+            "source": f"src/net/minecraft/src/blocks/Block.cpp:{line_no}",
         })
     return rows
 
@@ -600,7 +600,7 @@ def main() -> int:
     parser.add_argument("--source", type=Path, required=True, help="mcp-diff/src152")
     parser.add_argument("--output-data", type=Path, required=True, help="Isolated data staging folder under build/")
     parser.add_argument("--output-pak", type=Path, required=True, help="Build/output assets.pak destination")
-    parser.add_argument("--header", type=Path, default=Path("src/net/minecraft/src/Texture152Atlas.h"))
+    parser.add_argument("--header", type=Path, default=Path("src/net/minecraft/src/render/Texture152Atlas.h"))
     parser.add_argument("--report-json", type=Path, required=True)
     parser.add_argument("--preview", type=Path, required=True)
     parser.add_argument("--launcher-assets", type=Path, default=None,
@@ -619,8 +619,8 @@ def main() -> int:
     if not (args.source / "textures/blocks").is_dir() or not (args.source / "textures/items").is_dir():
         raise FileNotFoundError(f"Expected 1.5.2 textures under {args.source}")
 
-    block_cpp = repo / "src/net/minecraft/src/Block.cpp"
-    item_cpp = repo / "src/net/minecraft/src/Item.cpp"
+    block_cpp = repo / "src/net/minecraft/src/blocks/Block.cpp"
+    item_cpp = repo / "src/net/minecraft/src/items/Item.cpp"
     item_overrides, item_reserved = legacy_item_overrides(item_cpp, args.source / "textures/items")
     blocks_atlas, block_indices, block_slots, old_block_unmatched, block_exact = build_atlas(
         args.source / "textures/blocks", args.source.parent / "src125/terrain.png",

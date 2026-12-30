@@ -1,4 +1,4 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyVideoOptions.h"
 
 #include <algorithm>
@@ -11,12 +11,12 @@
 #include "LegacyOptionSlider.h"
 #include "LegacyOptionState.h"
 #include "LegacyOptionMetrics.h"
-#include "net/minecraft/src/SuperSecretSettings.h"
-#include "net/minecraft/src/EnumOptions.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/HudSafeArea.h"
-#include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/optifine/SuperSecretSettings.h"
+#include "net/minecraft/src/enums/EnumOptions.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/gui/HudSafeArea.h"
+#include "net/minecraft/src/core/Minecraft.h"
 #include "platform/PlatformConfig.h"
 #include "platform/PlatformUserSettings.h"
 #if PLATFORM_PS2

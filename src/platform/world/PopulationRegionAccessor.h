@@ -1,7 +1,7 @@
 #pragma once
 
 #include "java/Type.h"
-#include "net/minecraft/src/WorldHeight.h"
+#include "net/minecraft/src/world/WorldHeight.h"
 
 class Chunk;
 class ExtendedBlockStorage;

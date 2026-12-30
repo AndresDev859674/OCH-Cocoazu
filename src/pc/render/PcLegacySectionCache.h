@@ -7,7 +7,7 @@
 #include <array>
 #include <cstdint>
 
-#include "net/minecraft/src/IBlockAccess.h"
+#include "net/minecraft/src/blocks/IBlockAccess.h"
 #include "pc/render/PcLegacySectionVisibility.h"
 
 class ChunkCache;

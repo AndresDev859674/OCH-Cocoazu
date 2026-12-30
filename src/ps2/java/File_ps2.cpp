@@ -2,7 +2,7 @@
 
 #include "java/File.h"
 #include "util/Memory.h"
-#include "net/minecraft/src/GameResources.h"
+#include "net/minecraft/src/core/GameResources.h"
 #include "ps2/storage/save/Ps2SaveFileSystem.h"
 #include "ps2/storage/save/Ps2SaveStorage.h"
 #include "platform/Storage.h"

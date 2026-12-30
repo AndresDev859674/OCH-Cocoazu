@@ -27,7 +27,7 @@
 #include "wii/system/WiiSystemEvents.h"
 
 #include "client/Minecraft.h"
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 
 namespace
 {

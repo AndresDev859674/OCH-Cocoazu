@@ -2,25 +2,25 @@
 
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 
-#include "net/minecraft/src/WorldRenderer.h"
+#include "net/minecraft/src/world/WorldRenderer.h"
 
 #include <algorithm>
 #include <cstdint>
 #include <vector>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/XRayMode.h"
-#include "net/minecraft/src/Chunk.h"
-#include "net/minecraft/src/ChunkProvider.h"
-#include "net/minecraft/src/ConnectedTextures.h"
-#include "net/minecraft/src/ExtendedBlockStorage.h"
-#include "net/minecraft/src/RenderBlocks.h"
-#include "net/minecraft/src/Tessellator.h"
-#include "net/minecraft/src/TileEntity.h"
-#include "net/minecraft/src/TileEntityRenderer.h"
-#include "net/minecraft/src/OpenGlHelper.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/util/XRayMode.h"
+#include "net/minecraft/src/world/Chunk.h"
+#include "net/minecraft/src/world/ChunkProvider.h"
+#include "net/minecraft/src/optifine/ConnectedTextures.h"
+#include "net/minecraft/src/world/ExtendedBlockStorage.h"
+#include "net/minecraft/src/render/RenderBlocks.h"
+#include "net/minecraft/src/render/Tessellator.h"
+#include "net/minecraft/src/tileentities/TileEntity.h"
+#include "net/minecraft/src/tileentities/TileEntityRenderer.h"
+#include "net/minecraft/src/render/OpenGlHelper.h"
+#include "net/minecraft/src/world/World.h"
 #include "pc/render/PcLegacyTerrainStaging.h"
 #include "pc/render/PcLegacyBlockRenderInfo.h"
 #include "pc/render/PcLegacyStaticTileEntityMesh.h"

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "net/minecraft/src/EntityLivingBase.h"
+#include "net/minecraft/src/entities/EntityLivingBase.h"
 
 struct AudioListenerState
 {

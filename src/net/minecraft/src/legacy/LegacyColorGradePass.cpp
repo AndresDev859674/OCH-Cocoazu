@@ -2,9 +2,9 @@
 #include "LegacyColorGradePolicy.h"
 #include "LegacyLook.h"
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/render/Tessellator.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
 

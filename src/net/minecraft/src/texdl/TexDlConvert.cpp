@@ -6,7 +6,7 @@
 
 #include "texdl/TexDlJson.h"
 #include "texdl/TexDlTables.h"
-#include "Blocks164.h"
+#include "blocks/Blocks164.h"
 
 #include "stb_image.h"
 #include "unzip.h"

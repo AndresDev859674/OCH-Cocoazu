@@ -6,13 +6,13 @@
 
 #include <cstring>
 
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/BlockGrass.h"
-#include "net/minecraft/src/BlockLeaves.h"
-#include "net/minecraft/src/Chunk.h"
-#include "net/minecraft/src/ChunkCache.h"
-#include "net/minecraft/src/ExtendedBlockStorage.h"
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/blocks/BlockGrass.h"
+#include "net/minecraft/src/blocks/BlockLeaves.h"
+#include "net/minecraft/src/world/Chunk.h"
+#include "net/minecraft/src/world/ChunkCache.h"
+#include "net/minecraft/src/world/ExtendedBlockStorage.h"
+#include "net/minecraft/src/render/Tessellator.h"
 #include "ps2/render/Ps2BlockRenderInfo.h"
 #include "ps2/render/Ps2CaptureLayout.h"
 #include "ps2/render/Ps2RenderLighting.h"

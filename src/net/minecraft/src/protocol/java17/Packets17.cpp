@@ -1,7 +1,7 @@
 #include "protocol/java17/Packets17.h"
 
-#include "AuthJson.h"
-#include "NetHandler.h"
+#include "network/AuthJson.h"
+#include "network/NetHandler.h"
 
 #include <stdexcept>
 

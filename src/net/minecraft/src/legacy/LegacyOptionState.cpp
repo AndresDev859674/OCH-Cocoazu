@@ -1,4 +1,4 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyOptionState.h"
 
 #include <algorithm>

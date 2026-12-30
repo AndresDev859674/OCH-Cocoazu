@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "net/minecraft/src/EnumSkyBlock.h"
+#include "net/minecraft/src/enums/EnumSkyBlock.h"
 
 namespace
 {

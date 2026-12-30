@@ -2,8 +2,8 @@
 
 #if PLATFORM_PS2 && MC_LOG_LEVEL >= 2
 
-#include "net/minecraft/src/Entity.h"
-#include "net/minecraft/src/EntityList.h"
+#include "net/minecraft/src/entities/Entity.h"
+#include "net/minecraft/src/entities/EntityList.h"
 
 #include <algorithm>
 #include <cstdio>

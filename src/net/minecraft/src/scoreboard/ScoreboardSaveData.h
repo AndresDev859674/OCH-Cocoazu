@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "net/minecraft/src/MapDataBase.h"
+#include "net/minecraft/src/world/MapDataBase.h"
 
 class NBTTagCompound;
 class NBTTagList;

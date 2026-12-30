@@ -5,13 +5,13 @@
 #include "platform/Log.h"
 #include "platform/PlatformTuning.h"
 #include "platform/Thread.h"
-#include "net/minecraft/src/Chunk.h"
-#include "net/minecraft/src/IChunkProvider.h"
-#include "net/minecraft/src/ChunkProviderGenerate.h"
+#include "net/minecraft/src/world/Chunk.h"
+#include "net/minecraft/src/world/IChunkProvider.h"
+#include "net/minecraft/src/world/ChunkProviderGenerate.h"
 #include "java/System.h"
-#include "net/minecraft/src/IntCache.h"
-#include "net/minecraft/src/McRegionChunkLoader.h"
-#include "net/minecraft/src/NBTTagCompound.h"
+#include "net/minecraft/src/worldgen/IntCache.h"
+#include "net/minecraft/src/world/McRegionChunkLoader.h"
+#include "net/minecraft/src/nbt/NBTTagCompound.h"
 
 #include <atomic>
 #include <condition_variable>

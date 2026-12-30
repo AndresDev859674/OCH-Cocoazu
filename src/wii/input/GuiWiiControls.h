@@ -1,7 +1,7 @@
 #pragma once
 #ifdef WII_PLATFORM
 
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 #include <string>
 
 class GameSettings;

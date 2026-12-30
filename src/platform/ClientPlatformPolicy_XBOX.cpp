@@ -1,8 +1,8 @@
 #include "platform/ClientPlatformPolicy.h"
 
-#include "net/minecraft/src/GameResources.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/RenderEngine.h"
+#include "net/minecraft/src/core/GameResources.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/render/RenderEngine.h"
 #include "platform/Log.h"
 
 #include <string>

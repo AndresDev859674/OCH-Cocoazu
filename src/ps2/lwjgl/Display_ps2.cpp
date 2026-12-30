@@ -8,8 +8,8 @@
 #include "lwjgl/Display.h"
 
 #include "client/Minecraft.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 #include "ps2/render/Ps2Tuning.h"
 #include "ps2/render/Ps2Draw2D.h"
 #include "ps2/render/Ps2Graphics.h"

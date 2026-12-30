@@ -1,7 +1,7 @@
 #include "LegacyMenuNavigation.h"
 
 #include "platform/PlatformConfig.h"
-#include "net/minecraft/src/GuiButton.h"
+#include "net/minecraft/src/gui/GuiButton.h"
 #include "platform/Input.h"
 
 namespace

@@ -1,17 +1,17 @@
 #include "GuiChocoboMenu.h"
 #include "EntityChocobo.h"
 
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/EntityPlayer.h"
-#include "net/minecraft/src/InventoryPlayer.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/GuiChest.h"
-#include "net/minecraft/src/GuiTextField.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/StringTranslate.h"
-#include "net/minecraft/src/ControlIcon.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/entities/EntityPlayer.h"
+#include "net/minecraft/src/inventory/InventoryPlayer.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/gui/GuiChest.h"
+#include "net/minecraft/src/gui/GuiTextField.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/sound/SoundManager.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
+#include "net/minecraft/src/gui/ControlIcon.h"
 #include "net/minecraft/src/legacy/LegacyMenuHints.h"
 #include "net/minecraft/src/legacy/LegacyMenuWidgets.h"
 #include "net/minecraft/src/legacy/LegacyOptionsLayout.h"
@@ -20,7 +20,7 @@
 #include "platform/Input.h"
 
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-#include "net/minecraft/src/VirtualKeyboard.h"
+#include "net/minecraft/src/gui/VirtualKeyboard.h"
 #endif
 
 #if !PLATFORM_PS2 && !PLATFORM_WII && !PLATFORM_XBOX

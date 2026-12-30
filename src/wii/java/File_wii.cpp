@@ -27,7 +27,7 @@
 #include <fstream>
 #include <memory>
 
-#include "net/minecraft/src/GameResources.h"
+#include "net/minecraft/src/core/GameResources.h"
 #include "util/Memory.h"
 #include "wii/WiiEarlyInit.h"
 

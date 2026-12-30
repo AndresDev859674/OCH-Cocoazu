@@ -1,6 +1,6 @@
 #pragma once
 
-#include "net/minecraft/src/GuiSelectWorld.h"
+#include "net/minecraft/src/gui/GuiSelectWorld.h"
 #include "LegacyOptionsLayout.h"
 #include "LegacyOptionsPanel.h"
 

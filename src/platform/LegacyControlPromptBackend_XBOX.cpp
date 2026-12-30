@@ -1,8 +1,8 @@
 #include "platform/LegacyControlPromptBackend.h"
 
 #ifdef XBOX_PLATFORM
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 
 std::string legacyControlPromptLabel(const GameSettings &, LegacyControlAction action)
 {

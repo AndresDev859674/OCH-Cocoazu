@@ -3,7 +3,7 @@
 
 #include "mods/ps2playlist/Ps2PlaylistMod.h"
 
-#include "Minecraft.h"
+#include "core/Minecraft.h"
 #include "mods/ps2playlist/GuiPs2Playlist.h"
 #include "ps2/input/Ps2PadState.h"
 

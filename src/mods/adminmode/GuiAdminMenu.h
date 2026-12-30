@@ -1,6 +1,6 @@
 #pragma once
 
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 #include <string>
 
 // Admin mode menu: modules grouped in tabs (Combat, Move, Visual, World,

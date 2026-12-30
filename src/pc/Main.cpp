@@ -8,8 +8,8 @@
 #include <string>
 
 #include "client/Minecraft.h"
-#include "net/minecraft/src/GameResources.h"
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/core/GameResources.h"
+#include "net/minecraft/src/render/Tessellator.h"
 
 #include "external/SDLException.h"
 

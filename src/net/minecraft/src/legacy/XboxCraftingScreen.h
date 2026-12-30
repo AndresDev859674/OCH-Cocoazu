@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "net/minecraft/src/GuiContainer.h"
+#include "net/minecraft/src/gui/GuiContainer.h"
 
 class EntityPlayer;
 class IRecipe;

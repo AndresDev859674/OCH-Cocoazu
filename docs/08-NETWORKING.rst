@@ -7,7 +7,7 @@ The client speaks several Minecraft wire protocols. The transport, the
 Transport
 ---------
 
-``NetworkManager`` (``src/net/minecraft/src/NetworkManager``) owns the TCP
+``NetworkManager`` (``src/net/minecraft/src/network/NetworkManager``) owns the TCP
 socket and the reader/writer threads. Its constructor receives host, port,
 username, a ``NetHandler`` and the protocol version. ``addToSendQueue``
 enqueues packets; the write thread serializes them; the read thread feeds

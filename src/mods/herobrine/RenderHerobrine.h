@@ -1,6 +1,6 @@
 #pragma once
 
-#include "net/minecraft/src/RenderBiped.h"
+#include "net/minecraft/src/render/RenderBiped.h"
 
 class ModelBiped;
 class RenderEngine;

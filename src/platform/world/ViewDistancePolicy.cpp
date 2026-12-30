@@ -7,12 +7,12 @@
 
 #if PLATFORM_PS2
 #include "client/Minecraft.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/ChunkProvider.h"
-#include "net/minecraft/src/ChunkProviderLoadOrGenerate.h"
-#include "net/minecraft/src/Config.h"
-#include "net/minecraft/src/IChunkProvider.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/world/ChunkProvider.h"
+#include "net/minecraft/src/world/ChunkProviderLoadOrGenerate.h"
+#include "net/minecraft/src/optifine/Config.h"
+#include "net/minecraft/src/world/IChunkProvider.h"
+#include "net/minecraft/src/world/World.h"
 #endif
 
 namespace

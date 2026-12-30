@@ -5,14 +5,14 @@
 #include <algorithm>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/AxisAlignedBB.h"
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/Chunk.h"
-#include "net/minecraft/src/ExtendedBlockStorage.h"
-#include "net/minecraft/src/MathHelper.h"
-#include "net/minecraft/src/NibbleArray.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/WorldHeight.h"
+#include "net/minecraft/src/util/AxisAlignedBB.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/world/Chunk.h"
+#include "net/minecraft/src/world/ExtendedBlockStorage.h"
+#include "net/minecraft/src/util/MathHelper.h"
+#include "net/minecraft/src/world/NibbleArray.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/world/WorldHeight.h"
 #include "platform/world/PlatformBlockCollisionInfo.h"
 #include "platform/world/PlatformBlockCollisionMath.h"
 

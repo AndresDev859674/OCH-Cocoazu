@@ -1,10 +1,10 @@
 #include "RenderHerobrine.h"
 #include "EntityHerobrine.h"
 
-#include "net/minecraft/src/ModelBiped.h"
-#include "net/minecraft/src/RenderManager.h"
-#include "net/minecraft/src/RenderEngine.h"
-#include "net/minecraft/src/OpenGlHelper.h"
+#include "net/minecraft/src/models/ModelBiped.h"
+#include "net/minecraft/src/render/RenderManager.h"
+#include "net/minecraft/src/render/RenderEngine.h"
+#include "net/minecraft/src/render/OpenGlHelper.h"
 #include "java/BufferedImage.h"
 #include "platform/RenderAPI.h"
 

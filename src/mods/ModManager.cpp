@@ -1,5 +1,5 @@
 #include "ModManager.h"
-#include "Minecraft.h"
+#include "core/Minecraft.h"
 #include "java/File.h"
 #include "platform/Storage.h"
 #include "platform/Log.h"
@@ -25,13 +25,13 @@
 #endif
 #include "adminmode/AdminModeMod.h"
 
-#include "net/minecraft/src/WorldInfo.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/Entity.h"
-#include "net/minecraft/src/IRecipe.h"
-#include "net/minecraft/src/ShapedRecipes.h"
-#include "net/minecraft/src/ShapelessRecipes.h"
-#include "net/minecraft/src/ItemStack.h"
+#include "net/minecraft/src/world/WorldInfo.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/entities/Entity.h"
+#include "net/minecraft/src/inventory/IRecipe.h"
+#include "net/minecraft/src/items/ShapedRecipes.h"
+#include "net/minecraft/src/items/ShapelessRecipes.h"
+#include "net/minecraft/src/items/ItemStack.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -46,7 +46,7 @@ extern "C" void ps2NetLogSettle();
 #define MODS_BOOT_STEP(...) ((void)0)
 #endif
 
-#if __has_include("net/minecraft/src/BlockHopper.h")
+#if __has_include("net/minecraft/src/blocks/BlockHopper.h")
 #define OPTICRAFT_GAME_VERSION "1.6.4"
 #else
 #define OPTICRAFT_GAME_VERSION "1.2.5"

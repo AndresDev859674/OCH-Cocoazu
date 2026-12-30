@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include "net/minecraft/src/EnumOptions.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/StringTranslate.h"
+#include "net/minecraft/src/enums/EnumOptions.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
 
 namespace
 {

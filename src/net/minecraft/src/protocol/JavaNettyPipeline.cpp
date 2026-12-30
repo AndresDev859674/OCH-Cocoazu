@@ -1,9 +1,9 @@
 #include "protocol/JavaNettyPipeline.h"
 
-#include "Block.h"
-#include "Item.h"
-#include "Packet.h"
-#include "Packet51MapChunk.h"
+#include "blocks/Block.h"
+#include "items/Item.h"
+#include "network/Packet.h"
+#include "network/Packet51MapChunk.h"
 #include "platform/PlatformConfig.h"
 #include "protocol/Legacy29Bridge.h"
 #include "protocol/PreFlatteningMappings.h"

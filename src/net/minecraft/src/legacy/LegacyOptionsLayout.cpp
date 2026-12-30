@@ -1,5 +1,5 @@
 #include "LegacyOptionsLayout.h"
-#include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/core/Minecraft.h"
 
 #include <algorithm>
 

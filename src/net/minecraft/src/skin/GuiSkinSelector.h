@@ -1,7 +1,7 @@
 #pragma once
 
 #include "platform/PlatformConfig.h"
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 #include "SkinManager.h"
 #include <string>
 

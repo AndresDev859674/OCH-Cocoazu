@@ -2,7 +2,7 @@
 
 #include "LegacyOptionStyle.h"
 #include "LegacyUiTheme.h"
-#include "net/minecraft/src/FontRenderer.h"
+#include "net/minecraft/src/render/FontRenderer.h"
 
 namespace
 {

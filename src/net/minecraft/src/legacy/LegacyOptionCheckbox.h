@@ -1,6 +1,6 @@
 #pragma once
 
-#include "net/minecraft/src/GuiButton.h"
+#include "net/minecraft/src/gui/GuiButton.h"
 
 class LegacyOptionCheckbox : public GuiButton
 {

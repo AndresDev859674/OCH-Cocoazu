@@ -1,8 +1,8 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyControlsBinding.h"
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 #include "lwjgl/Keyboard.h"
 #include "platform/PlatformConfig.h"
 

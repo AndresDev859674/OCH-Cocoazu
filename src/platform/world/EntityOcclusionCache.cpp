@@ -5,10 +5,10 @@
 #include <cstdint>
 #include <limits>
 
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/Entity.h"
-#include "net/minecraft/src/MathHelper.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/entities/Entity.h"
+#include "net/minecraft/src/util/MathHelper.h"
+#include "net/minecraft/src/world/World.h"
 #include "java/Arithmetic.h"
 #include "platform/PlatformTuning.h"
 

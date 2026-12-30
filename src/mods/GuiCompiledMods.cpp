@@ -1,10 +1,10 @@
 #include "GuiCompiledMods.h"
 
-#include "GuiButton.h"
-#include "GuiSlot.h"
-#include "Minecraft.h"
-#include "FontRenderer.h"
-#include "SoundManager.h"
+#include "gui/GuiButton.h"
+#include "gui/GuiSlot.h"
+#include "core/Minecraft.h"
+#include "render/FontRenderer.h"
+#include "sound/SoundManager.h"
 #include "ModManager.h"
 
 #include <algorithm>

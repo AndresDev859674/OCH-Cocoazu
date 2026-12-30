@@ -19,7 +19,7 @@
 // Same structure and policies as SoundManager_WII.cpp (pools, attenuation,
 // music timer); XDK DirectSound is not thread-safe, so every call into it is
 // made under s_dsLock.
-#include "net/minecraft/src/SoundManager.h"
+#include "net/minecraft/src/sound/SoundManager.h"
 
 #if defined(NO_SOUND)
 
@@ -65,9 +65,9 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include "pc/external/stb_vorbis.h"
 #include "platform/audio/VorbisAssetOpen.h"
 
-#include "net/minecraft/src/EntityLivingBase.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/SoundPoolEntry.h"
+#include "net/minecraft/src/entities/EntityLivingBase.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/sound/SoundPoolEntry.h"
 #include "platform/Log.h"
 #include "platform/audio/AudioAssetFormat.h"
 #include "platform/audio/AudioSpatialization.h"

@@ -4,7 +4,7 @@
 #include "platform/PlatformConfig.h"
 // Result owns the parsed compound through a unique_ptr, whose deleter is
 // instantiated wherever Result is destroyed, so the full type is needed here.
-#include "net/minecraft/src/NBTTagCompound.h"
+#include "net/minecraft/src/nbt/NBTTagCompound.h"
 
 #include <cstdint>
 #include <memory>

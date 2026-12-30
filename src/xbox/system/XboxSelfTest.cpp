@@ -8,7 +8,7 @@
 #ifdef XBOX_PLATFORM
 
 #include "java/Random.h"
-#include "net/minecraft/src/MathHelper.h"
+#include "net/minecraft/src/util/MathHelper.h"
 #include "platform/Log.h"
 
 #include <cmath>

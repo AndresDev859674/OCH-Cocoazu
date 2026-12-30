@@ -3,26 +3,26 @@
 #include "ReiMinimap.h"
 #include "Waypoint.h"
 
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/EntityPlayerSP.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/GuiTextField.h"
-#include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/StringTranslate.h"
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/entities/EntityPlayerSP.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/gui/GuiTextField.h"
+#include "net/minecraft/src/sound/SoundManager.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "net/minecraft/src/legacy/LegacyMenuHints.h"
 #include "net/minecraft/src/legacy/LegacyMenuWidgets.h"
 #include "net/minecraft/src/legacy/LegacyOptionText.h"
 #include "net/minecraft/src/legacy/LegacyOptionsLayout.h"
 #include "net/minecraft/src/legacy/LegacyOptionsPanel.h"
-#include "net/minecraft/src/ControlIcon.h"
+#include "net/minecraft/src/gui/ControlIcon.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
 #include "platform/Input.h"
 
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-#include "net/minecraft/src/VirtualKeyboard.h"
+#include "net/minecraft/src/gui/VirtualKeyboard.h"
 #endif
 
 #if PLATFORM_PS2

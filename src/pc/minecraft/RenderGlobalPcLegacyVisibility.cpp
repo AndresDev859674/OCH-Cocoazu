@@ -2,12 +2,12 @@
 
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 
-#include "net/minecraft/src/RenderGlobal.h"
+#include "net/minecraft/src/render/RenderGlobal.h"
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/EntityLivingBase.h"
-#include "net/minecraft/src/MathHelper.h"
-#include "net/minecraft/src/WorldRenderer.h"
+#include "net/minecraft/src/entities/EntityLivingBase.h"
+#include "net/minecraft/src/util/MathHelper.h"
+#include "net/minecraft/src/world/WorldRenderer.h"
 #include "pc/tuning/PcLegacyTuning.h"
 
 namespace

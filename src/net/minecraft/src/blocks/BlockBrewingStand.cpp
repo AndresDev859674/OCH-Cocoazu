@@ -1,0 +1,140 @@
+#include "BlockBrewingStand.h"
+
+#include "util/AxisAlignedBB.h"
+#include "entities/EntityItem.h"
+#include "entities/EntityPlayer.h"
+#include "items/Item.h"
+#include "items/ItemStack.h"
+#include "Material.h"
+#include "tileentities/TileEntityBrewingStand.h"
+#include "inventory/Container.h"
+#include "world/World.h"
+#include "java/Random.h"
+
+BlockBrewingStand::BlockBrewingStand(int_t id)
+    : BlockContainer(id, Material::iron)
+{
+    blockIndexInTexture = 157;
+}
+
+bool BlockBrewingStand::isOpaqueCube()
+{
+    return false;
+}
+
+int_t BlockBrewingStand::getRenderType()
+{
+    return 25;
+}
+
+TileEntity *BlockBrewingStand::getBlockEntity()
+{
+    return new TileEntityBrewingStand();
+}
+
+bool BlockBrewingStand::renderAsNormalBlock()
+{
+    return false;
+}
+
+void BlockBrewingStand::getCollidingBoundingBoxes(World *world, int_t x, int_t y, int_t z, AxisAlignedBB *mask,
+                                                  std::vector<AxisAlignedBB *> &boxes)
+{
+    setBlockBounds(7.0f / 16.0f, 0.0f, 7.0f / 16.0f, 9.0f / 16.0f, 14.0f / 16.0f, 9.0f / 16.0f);
+    BlockContainer::getCollidingBoundingBoxes(world, x, y, z, mask, boxes);
+    setBlockBoundsForItemRender();
+    BlockContainer::getCollidingBoundingBoxes(world, x, y, z, mask, boxes);
+}
+
+void BlockBrewingStand::setBlockBoundsForItemRender()
+{
+    setBlockBounds(0.0f, 0.0f, 0.0f, 1.0f, 2.0f / 16.0f, 1.0f);
+}
+
+bool BlockBrewingStand::blockActivated(World *world, int_t x, int_t y, int_t z, EntityPlayer *player)
+{
+    if (world->multiplayerWorld)
+        return true;
+    TileEntityBrewingStand *stand = dynamic_cast<TileEntityBrewingStand *>(world->getBlockTileEntity(x, y, z));
+    if (stand != nullptr)
+        player->displayGUIBrewingStand(stand);
+    return true;
+}
+
+void BlockBrewingStand::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving)
+{
+    BlockContainer::onBlockPlacedBy(world, x, y, z, entityliving);
+    // Java 1.5.2 BlockBrewingStand.java:58 - preserve custom Anvil name on placed brewing stand.
+    if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+    {
+        ItemStack *held = player->getHeldItem();
+        if (held != nullptr && held->hasDisplayName())
+        {
+            if (TileEntityBrewingStand *stand = dynamic_cast<TileEntityBrewingStand *>(world->getBlockTileEntity(x, y, z)))
+            {
+                stand->setCustomName(held->getDisplayName());
+            }
+        }
+    }
+}
+
+void BlockBrewingStand::randomDisplayTick(World *world, int_t x, int_t y, int_t z, Random &random)
+{
+    const double px = static_cast<double>(static_cast<float>(x) + 0.4f + random.nextFloat() * 0.2f);
+    const double py = static_cast<double>(static_cast<float>(y) + 0.7f + random.nextFloat() * 0.3f);
+    const double pz = static_cast<double>(static_cast<float>(z) + 0.4f + random.nextFloat() * 0.2f);
+    world->spawnParticle("smoke", px, py, pz, 0.0, 0.0, 0.0);
+}
+
+void BlockBrewingStand::onBlockRemoval(World *world, int_t x, int_t y, int_t z)
+{
+    TileEntityBrewingStand *stand = dynamic_cast<TileEntityBrewingStand *>(world->getBlockTileEntity(x, y, z));
+    if (stand != nullptr)
+    {
+        for (int slot = 0; slot < stand->getSizeInventory(); ++slot)
+        {
+            ItemStack *stack = stand->getStackInSlot(slot);
+            if (stack == nullptr)
+                continue;
+            const float ox = random.nextFloat() * 0.8f + 0.1f;
+            const float oy = random.nextFloat() * 0.8f + 0.1f;
+            const float oz = random.nextFloat() * 0.8f + 0.1f;
+            while (stack->stackSize > 0)
+            {
+                int amount = random.nextInt(21) + 10;
+                if (amount > stack->stackSize)
+                    amount = stack->stackSize;
+                stack->stackSize -= amount;
+                EntityItem *item = new EntityItem(world,
+                                                  static_cast<double>(x) + ox,
+                                                  static_cast<double>(y) + oy,
+                                                  static_cast<double>(z) + oz,
+                                                  new ItemStack(stack->itemID, amount, stack->getItemDamage()));
+                const float spread = 0.05f;
+                item->motionX = static_cast<float>(random.nextGaussian()) * spread;
+                item->motionY = static_cast<float>(random.nextGaussian()) * spread + 0.2f;
+                item->motionZ = static_cast<float>(random.nextGaussian()) * spread;
+                if (!world->spawnEntityInWorld(item))
+                    delete item;
+            }
+        }
+    }
+    world->func_96440_m(x, y, z, blockID);
+    BlockContainer::onBlockRemoval(world, x, y, z);
+}
+
+bool BlockBrewingStand::hasComparatorInputOverride()
+{
+    return true;
+}
+
+int_t BlockBrewingStand::getComparatorInputOverride(World *world, int_t x, int_t y, int_t z, int_t side)
+{
+    (void)side;
+    return Container::calcRedstoneFromInventory(dynamic_cast<IInventory *>(world->getBlockTileEntity(x, y, z)));
+}
+
+int_t BlockBrewingStand::idDropped(int_t, Random &)
+{
+    return Item::brewingStand != nullptr ? Item::brewingStand->shiftedIndex : 0;
+}

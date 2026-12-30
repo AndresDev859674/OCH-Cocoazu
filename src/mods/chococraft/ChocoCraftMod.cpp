@@ -2,9 +2,9 @@
 #include "ChocoCraftItems.h"
 #include "ChocoCraftWorld.h"
 
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/EntityPlayer.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/entities/EntityPlayer.h"
 
 #include <vector>
 

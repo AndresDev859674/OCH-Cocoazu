@@ -5,11 +5,11 @@
 
 #include "mods/ps2playlist/GuiPs2Playlist.h"
 
-#include "Minecraft.h"
-#include "net/minecraft/src/ControlIcon.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/StringTranslate.h"
+#include "core/Minecraft.h"
+#include "net/minecraft/src/gui/ControlIcon.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/sound/SoundManager.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
 #include "net/minecraft/src/legacy/LegacyMenuHints.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "ps2/input/Ps2PadState.h"

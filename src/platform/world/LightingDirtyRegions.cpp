@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/world/World.h"
 
 std::size_t LightingDirtyRegions::slotOf(int_t sectionX, int_t sectionY, int_t sectionZ)
 {

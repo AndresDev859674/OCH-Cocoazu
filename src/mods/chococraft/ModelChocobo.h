@@ -1,7 +1,7 @@
 #pragma once
 
-#include "net/minecraft/src/ModelBase.h"
-#include "net/minecraft/src/ModelRenderer.h"
+#include "net/minecraft/src/models/ModelBase.h"
+#include "net/minecraft/src/models/ModelRenderer.h"
 
 // Port of ChocoCraft 4.1.5 (1.7.10) ModelChocobo (128x128 texture sheet)
 class ModelChocobo : public ModelBase

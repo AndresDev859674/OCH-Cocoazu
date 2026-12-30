@@ -1,16 +1,16 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyControlsScreen.h"
 
 #include <algorithm>
 
 #include "LegacyGuiButton.h"
-#include "net/minecraft/src/RenderEngine.h"
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/render/RenderEngine.h"
+#include "net/minecraft/src/render/Tessellator.h"
 #include "platform/RenderAPI.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/core/Minecraft.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "platform/Input.h"
 #include "platform/PlatformConfig.h"
@@ -25,7 +25,7 @@
 
 #include "LegacyButtonPrompt.h"
 #include "LegacyOptionMetrics.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 
 #if PLATFORM_XBOX
 #include "xbox/input/XboxPadKeyCodes.h"

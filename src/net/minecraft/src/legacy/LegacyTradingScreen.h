@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 
 class InventoryPlayer;
 class World;

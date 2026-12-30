@@ -5,9 +5,9 @@
 #include "ScoreObjectiveCriteria.h"
 #include "ScorePlayerTeam.h"
 #include "Scoreboard.h"
-#include "net/minecraft/src/NBTTagCompound.h"
-#include "net/minecraft/src/NBTTagList.h"
-#include "net/minecraft/src/NBTTagString.h"
+#include "net/minecraft/src/nbt/NBTTagCompound.h"
+#include "net/minecraft/src/nbt/NBTTagList.h"
+#include "net/minecraft/src/nbt/NBTTagString.h"
 
 ScoreboardSaveData::ScoreboardSaveData()
 	: ScoreboardSaveData("scoreboard")

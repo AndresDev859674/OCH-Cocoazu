@@ -4,7 +4,7 @@
 Why a second atlas: the 1.5.2 terrain.png (scripts/port152/build_textures_152.py)
 has 3 free cells and the 16 stained clay colours need 16. The game draws these
 blocks from this 256x256 sheet with the same 16x16-cell UV rules as terrain.png
-(src/net/minecraft/src/Blocks164.h). The cell order below must match
+(src/net/minecraft/src/blocks/Blocks164.h). The cell order below must match
 Blocks164::kCellNames.
 
 Usage:

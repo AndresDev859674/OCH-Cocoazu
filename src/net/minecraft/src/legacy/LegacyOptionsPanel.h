@@ -1,6 +1,6 @@
 #pragma once
 
-#include "net/minecraft/src/Gui.h"
+#include "net/minecraft/src/gui/Gui.h"
 #include "LegacyOptionsLayout.h"
 
 struct LegacyPanelColors

@@ -16,8 +16,8 @@
 #include "lwjgl/Mouse.h"
 
 #include "client/Minecraft.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 
 #include <delaythread.h>
 #include <kernel.h>

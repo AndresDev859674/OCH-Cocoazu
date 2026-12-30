@@ -1,4 +1,4 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyLanguageOptions.h"
 
 #include <algorithm>
@@ -7,12 +7,12 @@
 #include "LegacyGuiButton.h"
 #include "LegacyMenuNavigation.h"
 #include "pc/lwjgl/Mouse.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/StringTranslate.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/sound/SoundManager.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
 
 namespace
 {

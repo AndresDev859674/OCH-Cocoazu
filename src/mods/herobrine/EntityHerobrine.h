@@ -1,7 +1,7 @@
 #pragma once
 
-#include "net/minecraft/src/EntityCreature.h"
-#include "net/minecraft/src/ItemStack.h"
+#include "net/minecraft/src/entities/EntityCreature.h"
+#include "net/minecraft/src/items/ItemStack.h"
 
 class World;
 class NBTTagCompound;

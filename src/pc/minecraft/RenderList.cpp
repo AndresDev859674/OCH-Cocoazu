@@ -1,6 +1,6 @@
-#include "net/minecraft/src/RenderList.h"
+#include "net/minecraft/src/render/RenderList.h"
 
-#include "net/minecraft/src/WorldRenderer.h"
+#include "net/minecraft/src/world/WorldRenderer.h"
 #include "platform/RenderAPI.h"
 
 RenderList::RenderList()

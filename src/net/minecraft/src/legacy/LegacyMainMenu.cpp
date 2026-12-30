@@ -1,10 +1,10 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyMainMenu.h"
 
 #include "LegacyGuiButton.h"
 #include "LegacyMainMenuLayout.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/StringTranslate.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
 
 void legacyCreateMainMenuButtons(std::vector<GuiButton *> &controlList, GuiButton *&multiplayerButton,
     int_t screenWidth, int_t screenHeight, bool hideQuitButton)

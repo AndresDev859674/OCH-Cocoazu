@@ -2,9 +2,9 @@
 
 #include "wii/input/GuiWiiControls.h"
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/core/Minecraft.h"
 #include "platform/Input.h"
 #include "wii/input/WiiPadKeyCodes.h"
 

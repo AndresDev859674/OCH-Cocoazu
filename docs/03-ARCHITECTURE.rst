@@ -32,6 +32,46 @@ friends defined in ``src/java``. There is no JVM or garbage collector: ownership
 is explicit (``std::unique_ptr``, raw pointers with documented lifetimes), and
 screens, players and worlds are freed through deferred queues.
 
+Game source layout
+------------------
+
+``src/net/minecraft/src`` is organized by domain. Each subdirectory holds both
+the ``.h`` and ``.cpp`` of its classes; includes use paths relative to
+``src/net/minecraft/src`` (for example ``#include "blocks/Block.h"``):
+
+- ``blocks/`` (276 files) - ``Block`` and every block class, ``Material``,
+  ``MapColor``, ``IBlockAccess``, block-related helpers.
+- ``items/`` (196) - ``Item`` and item classes, creative tabs, recipes and
+  crafting.
+- ``entities/`` (376) - ``Entity`` and every entity, mob, projectile, AI helper,
+  damage/combat classes.
+- ``models/`` (94) - entity and block models.
+- ``render/`` (212) - ``RenderGlobal``, ``EntityRenderer``, world renderer,
+  ``Tessellator``, ``FontRenderer``, textures, particles, colorizers.
+- ``gui/`` (214) - ``GuiScreen`` and every screen, widgets, chat, HUD strings.
+- ``world/`` (198) - ``World``, ``WorldClient``, chunks, biomes, providers,
+  save handlers, region files, village and map data.
+- ``worldgen/`` (129) - terrain generators (``Terrain1710``, ``GenLayer``,
+  ``Decorate``), structures' generators, Nether 1.16.5 generator.
+- ``structures/`` (149) - ``Structure*`` and ``Component*`` pieces.
+- ``network/`` (221) - packets, ``NetworkManager``, ``NetClientHandler``,
+  protocol translators, auth/session.
+- ``inventory/`` (79) - containers, slots, inventories, trading.
+- ``tileentities/`` (62) - ``TileEntity`` classes and spawner logic.
+- ``enchantments/`` (55) - enchantments and potions.
+- ``features/`` (39) - the ``NewFeature*`` content added on top of the base.
+- ``stats/`` (36) - statistics and achievements.
+- ``core/`` (32) - ``Minecraft`` forwarder, ``GameSettings``, ``GameRules``,
+  ``Timer``, profiler glue.
+- ``nbt/`` (30), ``json/`` (80) - NBT and the JSON DOM/parser.
+- ``threading/`` (28), ``enums/`` (27), ``optifine/`` (26),
+  ``player/`` (18), ``attributes/`` (16), ``sound/`` (12),
+  ``pathfinding/`` (9), ``util/`` (39).
+
+Pre-existing subdirectories: ``commands/``, ``legacy/`` (the Legacy UI),
+``protocol/`` (multi-version networking), ``scoreboard/``, ``skin/`` and
+``texdl/``.
+
 Platform abstraction
 --------------------
 
@@ -163,7 +203,7 @@ last bit of the result is observable in terrain generation and world seeds.
 Assets
 ------
 
-``GameResources`` (``src/net/minecraft/src/GameResources``) centralizes
+``GameResources`` (``src/net/minecraft/src/core/GameResources``) centralizes
 lookups: ``assets/`` for textures, sounds and language files, ``resources/``
 for audio and extra data. ``PlatformResources`` maps them per platform and can
 mount a packed ``assets.pak`` (``AssetPak``) instead of loose files. See
@@ -173,7 +213,7 @@ Codebase scale
 --------------
 
 ``src/net/minecraft/src`` contains 2663 files. The largest units are the world
-(``World.cpp``, 8729 lines), the application object
+(``world/World.cpp``, 8729 lines), the application object
 (``src/client/Minecraft.cpp``, 4688 lines), the chunk renderer
-(``RenderGlobal.cpp``, 4399 lines) and the entity renderer
-(``EntityRenderer.cpp``, 3770 lines).
+(``render/RenderGlobal.cpp``, 4399 lines) and the entity renderer
+(``render/EntityRenderer.cpp``, 3770 lines).

@@ -1,12 +1,12 @@
 #include "GuiImportWorldList.h"
 
 #include "GuiConfirmWorldImport.h"
-#include "GuiSlot.h"
+#include "gui/GuiSlot.h"
 #include "java/File.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/SoundManager.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/sound/SoundManager.h"
 #include "platform/PlatformConfig.h"
 #include "platform/Storage.h"
 

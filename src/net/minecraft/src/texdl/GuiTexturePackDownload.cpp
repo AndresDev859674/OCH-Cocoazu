@@ -8,18 +8,18 @@
 #include "texdl/TexDlImage.h"
 #include "texdl/TexDlJson.h"
 
-#include "FontRenderer.h"
-#include "GameResources.h"
-#include "GameSettings.h"
-#include "GuiTextField.h"
-#include "Minecraft.h"
-#include "RenderEngine.h"
-#include "SoundManager.h"
-#include "StringTranslate.h"
-#include "TexturePackBase.h"
-#include "TexturePackList.h"
-#include "VirtualKeyboard.h"
-#include "ControlIcon.h"
+#include "render/FontRenderer.h"
+#include "core/GameResources.h"
+#include "core/GameSettings.h"
+#include "gui/GuiTextField.h"
+#include "core/Minecraft.h"
+#include "render/RenderEngine.h"
+#include "sound/SoundManager.h"
+#include "gui/StringTranslate.h"
+#include "render/TexturePackBase.h"
+#include "render/TexturePackList.h"
+#include "gui/VirtualKeyboard.h"
+#include "gui/ControlIcon.h"
 #include "java/BufferedImage.h"
 #include "java/JavaNetworkStream.h"
 #include "legacy/LegacyMenuWidgets.h"
@@ -55,7 +55,7 @@
 #endif
 
 // The 1.5.2 port has the compiled 1.5 cell table; 1.2.5 does not.
-#if __has_include("Texture152Atlas.h")
+#if __has_include("render/Texture152Atlas.h")
 #define TEXDL_GAME_152 1
 #else
 #define TEXDL_GAME_152 0
@@ -1998,7 +1998,7 @@ void GuiTexturePackDownload::drawFinished()
 }
 
 #else // !(PLATFORM_CONSOLE_TLS && (PLATFORM_XBOX || PLATFORM_PS2))
-#include "Minecraft.h"
+#include "core/Minecraft.h"
 
 // Other platforms have no downloader; the class exists so shared code links.
 GuiTexturePackDownload::GuiTexturePackDownload(GuiScreen *parent) : parentScreen(parent) {}

@@ -1,12 +1,12 @@
 #include "LegacyGuiButton.h"
-#include "net/minecraft/src/FontRenderer.h"
+#include "net/minecraft/src/render/FontRenderer.h"
 
 #include "LegacyGuiButtonStyle.h"
 #include "LegacyGuiSprites.h"
 #include "LegacyOptionText.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/RenderEngine.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/render/RenderEngine.h"
 #include "platform/RenderAPI.h"
 
 LegacyGuiButton::LegacyGuiButton(int_t id, int_t x, int_t y, int_t width, int_t height, const std::string &text,

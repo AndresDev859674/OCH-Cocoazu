@@ -3,7 +3,7 @@
 #ifdef WII_PLATFORM
 #include <wiiuse/wpad.h>
 
-#include "net/minecraft/src/GameSettings.h"
+#include "net/minecraft/src/core/GameSettings.h"
 #include "wii/input/WiiButtonBindings.h"
 #include "wii/input/WiiInputDebug.h"
 #include "wii/input/WiiPadKeyCodes.h"

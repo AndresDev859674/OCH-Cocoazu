@@ -4,7 +4,7 @@
 #include <ostream>
 #include <stdexcept>
 #include "java/String.h"
-#include "net/minecraft/src/GameSettings.h"
+#include "net/minecraft/src/core/GameSettings.h"
 #include "platform/PlatformTuning.h"
 #include "platform/PlatformUserSettings.h"
 #include "wii/input/WiiButtonBindings.h"

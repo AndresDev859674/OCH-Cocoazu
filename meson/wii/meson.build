@@ -125,6 +125,8 @@ inc_args = [
   '-I' + src_root / 'src',
   '-I' + src_root / 'src/pc',
   '-I' + src_root / 'src/wii',
+  '-I' + src_root / 'src/net/minecraft/src',
+  '-I' + src_root / 'src/mods',
   '-I' + src_root / 'external/stb',
   '-I' + src_root / 'external/zlib/contrib/minizip',
   '-I' + libogc / 'include',

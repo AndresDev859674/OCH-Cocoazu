@@ -8,8 +8,8 @@
 #include <optional>
 #include <vector>
 
-#include "net/minecraft/src/ChunkCache.h"
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/world/ChunkCache.h"
+#include "net/minecraft/src/render/Tessellator.h"
 #include "pc/render/PcLegacySectionCache.h"
 #include "pc/render/PcLegacyStaticTileEntityPolicy.h"
 

@@ -3,8 +3,8 @@
 #include <algorithm>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/Chunk.h"
-#include "net/minecraft/src/ExtendedBlockStorage.h"
+#include "net/minecraft/src/world/Chunk.h"
+#include "net/minecraft/src/world/ExtendedBlockStorage.h"
 
 void PopulationRegionAccessor::reset()
 {

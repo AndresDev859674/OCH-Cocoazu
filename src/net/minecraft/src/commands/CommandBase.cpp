@@ -6,20 +6,20 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include "ChunkCoordinates.h"
-#include "EntityPlayer.h"
-#include "EntityPlayerSP.h"
-#include "GuiIngame.h"
-#include "MathHelper.h"
-#include "Minecraft.h"
+#include "world/ChunkCoordinates.h"
+#include "entities/EntityPlayer.h"
+#include "entities/EntityPlayerSP.h"
+#include "gui/GuiIngame.h"
+#include "util/MathHelper.h"
+#include "core/Minecraft.h"
 #include "PlayerSelector.h"
-#include "StringTranslate.h"
-#include "World.h"
-#include "WorldInfo.h"
+#include "gui/StringTranslate.h"
+#include "world/World.h"
+#include "world/WorldInfo.h"
 #include "java/String.h"
-#include "Block.h"
-#include "Item.h"
-#include "ItemStack.h"
+#include "blocks/Block.h"
+#include "items/Item.h"
+#include "items/ItemStack.h"
 #include "Registry1710.h"
 
 IAdminCommand *CommandBase::theAdmin = nullptr;

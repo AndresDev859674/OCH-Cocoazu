@@ -2,11 +2,11 @@
 
 #include <ctime>
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/RenderEngine.h"
-#include "net/minecraft/src/Tessellator.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/render/RenderEngine.h"
+#include "net/minecraft/src/render/Tessellator.h"
+#include "net/minecraft/src/world/World.h"
 #include "net/minecraft/src/legacy/LegacyUiAssets.h"
 #include "platform/RenderAPI.h"
 

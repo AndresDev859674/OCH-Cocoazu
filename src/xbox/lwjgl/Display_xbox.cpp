@@ -4,9 +4,9 @@
 #include "xbox/input/XboxInput.h"
 #include "xbox/system/XboxVideoMode.h"
 #include "client/Minecraft.h"
-#include "net/minecraft/src/GuiScreen.h"
-#include "net/minecraft/src/Entity.h"
-#include "net/minecraft/src/GameSettings.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
+#include "net/minecraft/src/entities/Entity.h"
+#include "net/minecraft/src/core/GameSettings.h"
 #include <cstdio>
 #include <float.h>
 #include <intrin.h>

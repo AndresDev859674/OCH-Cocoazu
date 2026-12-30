@@ -2,8 +2,8 @@
 
 #include "platform/Log.h"
 #include "java/System.h"
-#include "net/minecraft/src/RenderGlobal.h"
-#include "net/minecraft/src/World.h"
+#include "net/minecraft/src/render/RenderGlobal.h"
+#include "net/minecraft/src/world/World.h"
 #include "wii/gx_wii.h"
 
 #include <algorithm>

@@ -5,8 +5,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include "net/minecraft/src/TileEntity.h"
-#include "net/minecraft/src/WorldRenderer.h"
+#include "net/minecraft/src/tileentities/TileEntity.h"
+#include "net/minecraft/src/world/WorldRenderer.h"
 
 namespace
 {

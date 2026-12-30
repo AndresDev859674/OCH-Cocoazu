@@ -1,8 +1,8 @@
 #include "LegacyButtonPrompt.h"
 
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/RenderEngine.h"
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/render/RenderEngine.h"
+#include "net/minecraft/src/render/Tessellator.h"
 #include "platform/RenderAPI.h"
 
 #include <algorithm>

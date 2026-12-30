@@ -1,7 +1,7 @@
 #include "platform/LegacyControlPromptBackend.h"
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 
 namespace
 {

@@ -1,7 +1,7 @@
 #include "platform/ClientPlatformPolicy.h"
 
-#include "net/minecraft/src/GameResources.h"
-#include "net/minecraft/src/GameSettings.h"
+#include "net/minecraft/src/core/GameResources.h"
+#include "net/minecraft/src/core/GameSettings.h"
 #include "pc/CrashHandler.h"
 #include "platform/PlatformConfig.h"
 

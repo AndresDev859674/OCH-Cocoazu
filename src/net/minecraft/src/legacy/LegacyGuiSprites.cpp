@@ -1,6 +1,6 @@
 #include "LegacyGuiSprites.h"
 
-#include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/render/Tessellator.h"
 
 namespace
 {

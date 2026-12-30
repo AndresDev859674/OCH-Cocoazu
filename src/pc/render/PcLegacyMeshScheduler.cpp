@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/EntityLivingBase.h"
-#include "net/minecraft/src/World.h"
-#include "net/minecraft/src/WorldRenderer.h"
+#include "net/minecraft/src/entities/EntityLivingBase.h"
+#include "net/minecraft/src/world/World.h"
+#include "net/minecraft/src/world/WorldRenderer.h"
 #include "pc/tuning/PcLegacyTuning.h"
 #include "platform/Log.h"
 #include "platform/PlatformCompat.h"

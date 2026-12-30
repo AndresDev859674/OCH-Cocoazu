@@ -230,14 +230,14 @@ def main() -> int:
     print(f"loose files from 1.7.10: {loose}")
 
     # 3. Atlases.
-    header = REPO / "src/net/minecraft/src/Texture152Atlas.h"
+    header = REPO / "src/net/minecraft/src/render/Texture152Atlas.h"
     update_atlas(assets / "terrain.png", parse_atlas_header(header, "kBlockIcons[]"), "blocks",
                  args.src152, idx164, jar, tex164, report)
     update_atlas(assets / "gui/items.png", parse_atlas_header(header, "kItemIcons[]"), "items",
                  args.src152, idx164, jar, tex164, report)
 
     # 4. Second block sheet.
-    build_blocks164(assets / "blocks164.png", parse_blocks164_cells(REPO / "src/net/minecraft/src/Blocks164.h"), jar)
+    build_blocks164(assets / "blocks164.png", parse_blocks164_cells(REPO / "src/net/minecraft/src/blocks/Blocks164.h"), jar)
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

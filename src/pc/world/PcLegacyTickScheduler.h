@@ -8,7 +8,7 @@
 
 #include "java/HashSet.h"
 #include "java/Type.h"
-#include "net/minecraft/src/NextTickListEntry.h"
+#include "net/minecraft/src/world/NextTickListEntry.h"
 
 class PcLegacyTickScheduler
 {

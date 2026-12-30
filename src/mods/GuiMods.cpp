@@ -1,17 +1,17 @@
 #include "GuiMods.h"
 #include "legacy/LegacySceneState.h"
 #include "GuiLoadModsMenu.h"
-#include "GuiTexturePacks.h"
+#include "gui/GuiTexturePacks.h"
 #include "ModManager.h"
 
-#include "GuiButton.h"
-#include "GuiTextField.h"
-#include "Minecraft.h"
-#include "GameSettings.h"
-#include "FontRenderer.h"
-#include "SoundManager.h"
-#include "StringTranslate.h"
-#include "ControlIcon.h"
+#include "gui/GuiButton.h"
+#include "gui/GuiTextField.h"
+#include "core/Minecraft.h"
+#include "core/GameSettings.h"
+#include "render/FontRenderer.h"
+#include "sound/SoundManager.h"
+#include "gui/StringTranslate.h"
+#include "gui/ControlIcon.h"
 #include "legacy/LegacyMenuHints.h"
 #include "net/minecraft/src/legacy/LegacyMenuWidgets.h"
 #include "net/minecraft/src/legacy/LegacyOptionText.h"
@@ -24,7 +24,7 @@
 #include "platform/RenderAPI.h"
 
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-#include "net/minecraft/src/VirtualKeyboard.h"
+#include "net/minecraft/src/gui/VirtualKeyboard.h"
 #endif
 
 #if !PLATFORM_PS2 && !PLATFORM_WII && !PLATFORM_XBOX

@@ -56,7 +56,7 @@ shared helpers in ``RenderTerrainStaging.cpp`` and
 RenderGlobal
 ------------
 
-``RenderGlobal`` (``src/net/minecraft/src/RenderGlobal.cpp``, 4399 lines)
+``RenderGlobal`` (``src/net/minecraft/src/render/RenderGlobal.cpp``, 4399 lines)
 owns the world renderers (``WorldRenderer`` per chunk section), the sky,
 clouds, entities-adjacent effects and block breaking. Key entry points:
 

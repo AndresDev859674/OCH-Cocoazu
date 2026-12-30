@@ -1,7 +1,7 @@
 #include "LegacyMenuHints.h"
-#include "net/minecraft/src/ControlIcon.h"
-#include "net/minecraft/src/HudSafeArea.h"
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/ControlIcon.h"
+#include "net/minecraft/src/gui/HudSafeArea.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "platform/PlatformConfig.h"
 
 int_t legacyHintRowY(int_t screenHeight, bool splitScreen)

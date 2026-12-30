@@ -1,11 +1,11 @@
 #include "mods/villagelocator/VillageLocatorMod.h"
 
-#include "Minecraft.h"
-#include "net/minecraft/src/ChunkPosition.h"
-#include "net/minecraft/src/EntityPlayerSP.h"
-#include "net/minecraft/src/GuiIngame.h"
-#include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/World.h"
+#include "core/Minecraft.h"
+#include "net/minecraft/src/world/ChunkPosition.h"
+#include "net/minecraft/src/entities/EntityPlayerSP.h"
+#include "net/minecraft/src/gui/GuiIngame.h"
+#include "net/minecraft/src/sound/SoundManager.h"
+#include "net/minecraft/src/world/World.h"
 
 #include <cmath>
 #include <cstdio>

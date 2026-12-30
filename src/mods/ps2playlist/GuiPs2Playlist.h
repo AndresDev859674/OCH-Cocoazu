@@ -4,7 +4,7 @@
 // pool; playing goes through SoundManager::playMusicTrackReplacing (one Ps2MusicStream).
 #ifdef PS2_PLATFORM
 
-#include "net/minecraft/src/GuiScreen.h"
+#include "net/minecraft/src/gui/GuiScreen.h"
 
 #include <string>
 #include <vector>

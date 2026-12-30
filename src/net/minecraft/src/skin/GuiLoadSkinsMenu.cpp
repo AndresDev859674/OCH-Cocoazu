@@ -1,11 +1,11 @@
 #include "GuiLoadSkinsMenu.h"
 #include "GuiLoadSkinsList.h"
 #include "GuiSearchSkin.h"
-#include "GuiButton.h"
-#include "Minecraft.h"
-#include "FontRenderer.h"
-#include "SoundManager.h"
-#include "StringTranslate.h"
+#include "gui/GuiButton.h"
+#include "core/Minecraft.h"
+#include "render/FontRenderer.h"
+#include "sound/SoundManager.h"
+#include "gui/StringTranslate.h"
 
 #if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
 #include "platform/Input.h"

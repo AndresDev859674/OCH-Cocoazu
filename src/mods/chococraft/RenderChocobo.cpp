@@ -2,9 +2,9 @@
 #include "ModelChocobo.h"
 #include "EntityChocobo.h"
 
-#include "net/minecraft/src/RenderManager.h"
-#include "net/minecraft/src/RenderEngine.h"
-#include "net/minecraft/src/MathHelper.h"
+#include "net/minecraft/src/render/RenderManager.h"
+#include "net/minecraft/src/render/RenderEngine.h"
+#include "net/minecraft/src/util/MathHelper.h"
 #include "platform/RenderAPI.h"
 
 RenderChocobo::RenderChocobo()

@@ -1,7 +1,7 @@
 #include "LegacySlotCursor.h"
 
 #include "LegacySelectionCursor.h"
-#include "net/minecraft/src/Slot.h"
+#include "net/minecraft/src/inventory/Slot.h"
 
 namespace
 {

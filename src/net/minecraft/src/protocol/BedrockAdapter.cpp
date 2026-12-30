@@ -1,7 +1,7 @@
 #include "protocol/BedrockAdapter.h"
 
-#include "Packet.h"
-#include "Packet2ClientProtocol.h"
+#include "network/Packet.h"
+#include "network/Packet2ClientProtocol.h"
 #include "java/System.h"
 #include "protocol/JavaNettyPipeline.h"
 #include "protocol/ProtocolRegistry.h"

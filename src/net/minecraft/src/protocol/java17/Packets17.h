@@ -9,8 +9,8 @@
 //
 // Their ids start at 300: one byte on the older wires, so no server can ask for them.
 
-#include "Packet.h"
-#include "Packet20NamedEntitySpawn.h"
+#include "network/Packet.h"
+#include "network/Packet20NamedEntitySpawn.h"
 
 #include <string>
 #include <utility>

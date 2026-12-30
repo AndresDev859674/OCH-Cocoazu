@@ -1,9 +1,9 @@
 #ifdef WII_PLATFORM
 
-#include "net/minecraft/src/RenderGlobal.h"
+#include "net/minecraft/src/render/RenderGlobal.h"
 
-#include "net/minecraft/src/EntityLivingBase.h"
-#include "net/minecraft/src/WorldRenderer.h"
+#include "net/minecraft/src/entities/EntityLivingBase.h"
+#include "net/minecraft/src/world/WorldRenderer.h"
 #include "platform/PlatformTuning.h"
 #include "platform/RenderTerrainAPI.h"
 

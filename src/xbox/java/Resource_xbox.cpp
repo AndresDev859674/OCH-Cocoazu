@@ -9,7 +9,7 @@
 
 #include "java/Resource.h"
 #include "java/String.h"
-#include "net/minecraft/src/GameResources.h"
+#include "net/minecraft/src/core/GameResources.h"
 #include "platform/storage/PathUtils.h"
 
 #include <stdexcept>

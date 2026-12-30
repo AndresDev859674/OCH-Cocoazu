@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GuiScreen.h"
+#include "gui/GuiScreen.h"
 
 #include <memory>
 #include <string>

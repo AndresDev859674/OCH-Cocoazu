@@ -5,7 +5,7 @@
 
 #include "CommandBase.h"
 #include "CommandExceptions.h"
-#include "EntityPlayer.h"
+#include "entities/EntityPlayer.h"
 #include "ICommandSender.h"
 #include "PlayerSelector.h"
 #include "java/String.h"

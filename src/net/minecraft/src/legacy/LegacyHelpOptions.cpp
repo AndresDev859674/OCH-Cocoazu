@@ -1,5 +1,5 @@
-#include "net/minecraft/src/UiStrings.h"
-#include "GuiTexturePacks.h"
+#include "net/minecraft/src/gui/UiStrings.h"
+#include "gui/GuiTexturePacks.h"
 #include "LegacyHelpOptions.h"
 
 #include "LegacyGuiButton.h"
@@ -12,8 +12,8 @@
 #include "LegacyVideoOptions.h"
 #include "LegacyViewOptions.h"
 #include "mods/GuiMods.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/core/Minecraft.h"
 
 namespace
 {

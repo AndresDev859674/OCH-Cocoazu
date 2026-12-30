@@ -6,8 +6,8 @@
 #include "platform/PlatformTuning.h"
 
 #include "lwjgl/Keyboard.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 #include "pc/render/PcRenderBackend.h"
 
 void platformGameSettingsApplyLegacyCrafting(GameSettings& settings)

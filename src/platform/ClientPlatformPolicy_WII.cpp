@@ -1,6 +1,6 @@
 #include "platform/ClientPlatformPolicy.h"
 
-#include "net/minecraft/src/GameResources.h"
+#include "net/minecraft/src/core/GameResources.h"
 #include "pc/CrashHandler.h"
 #include "wii/gx_wii.h"
 

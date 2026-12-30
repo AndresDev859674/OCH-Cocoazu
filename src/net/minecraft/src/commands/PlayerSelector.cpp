@@ -6,14 +6,14 @@
 #include <cstdlib>
 #include <map>
 
-#include "ChunkCoordinates.h"
+#include "world/ChunkCoordinates.h"
 #include "CommandBase.h"
-#include "EntityPlayer.h"
-#include "EnumGameType.h"
+#include "entities/EntityPlayer.h"
+#include "enums/EnumGameType.h"
 #include "ICommandSender.h"
-#include "Minecraft.h"
-#include "World.h"
-#include "WorldInfo.h"
+#include "core/Minecraft.h"
+#include "world/World.h"
+#include "world/WorldInfo.h"
 #include "scoreboard/Score.h"
 #include "scoreboard/ScoreObjective.h"
 #include "scoreboard/ScorePlayerTeam.h"

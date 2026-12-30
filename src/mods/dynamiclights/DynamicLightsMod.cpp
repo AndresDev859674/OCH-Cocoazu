@@ -1,5 +1,5 @@
 #include "mods/dynamiclights/DynamicLightsMod.h"
-#include "net/minecraft/src/DynamicLights.h"
+#include "net/minecraft/src/optifine/DynamicLights.h"
 
 void DynamicLightsMod::setEnabled(bool enabled)
 {

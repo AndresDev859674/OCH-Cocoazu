@@ -1,11 +1,11 @@
 World
 =====
 
-``World`` (``src/net/minecraft/src/World.h``, ``World.cpp``, 8729 lines) is
+``World`` (``src/net/minecraft/src/world/World.h``, ``world/World.cpp``, 8729 lines) is
 the block world: chunk storage, block and light access, entity and tile-entity
 bookkeeping, ticking, scheduled updates and persistence. It derives from
 ``IBlockAccess`` (the read-only block interface used by rendering and
-entities). ``WorldClient`` (``WorldClient.cpp``) is the multiplayer subclass
+entities). ``WorldClient`` (``world/WorldClient.cpp``) is the multiplayer subclass
 that receives chunks from the network; ``WorldServer``-style logic is not part
 of this client, although the generation providers live in the same tree.
 

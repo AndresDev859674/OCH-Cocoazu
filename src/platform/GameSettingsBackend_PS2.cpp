@@ -2,8 +2,8 @@
 
 #include <algorithm>
 #include "lwjgl/Keyboard.h"
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/gui/KeyBinding.h"
 #include "platform/PlatformTuning.h"
 #include "platform/world/ViewDistancePolicy.h"
 #include "ps2/input/Ps2PadKeyCodes.h"

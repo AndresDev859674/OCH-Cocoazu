@@ -1,7 +1,7 @@
 #include "platform/ClientPlatformPolicy.h"
 
-#include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/RenderEngine.h"
+#include "net/minecraft/src/core/GameSettings.h"
+#include "net/minecraft/src/render/RenderEngine.h"
 #include "platform/Log.h"
 #include "ps2/render/Ps2Graphics.h"
 #include "ps2/storage/save/Ps2SaveStorage.h"

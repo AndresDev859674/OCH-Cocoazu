@@ -1,7 +1,7 @@
 #pragma once
 
-#include "net/minecraft/src/EntityAnimal.h"
-#include "net/minecraft/src/IInventory.h"
+#include "net/minecraft/src/entities/EntityAnimal.h"
+#include "net/minecraft/src/inventory/IInventory.h"
 #include <string>
 
 class World;

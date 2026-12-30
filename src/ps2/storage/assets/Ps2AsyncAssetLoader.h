@@ -11,7 +11,7 @@
 // but it preserves correct texture loading and avoids leaving requested
 // textures permanently on the missing-texture placeholder.
 
-#include "net/minecraft/src/GameResources.h"
+#include "net/minecraft/src/core/GameResources.h"
 
 #include <istream>
 #include <memory>

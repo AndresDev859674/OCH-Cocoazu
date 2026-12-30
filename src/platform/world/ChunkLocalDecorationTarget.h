@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "java/Type.h"
-#include "net/minecraft/src/StructureBoundingBox.h"
+#include "net/minecraft/src/structures/StructureBoundingBox.h"
 
 // Block access for decorating a chunk that does not exist yet.
 //

@@ -1,4 +1,4 @@
-#include "net/minecraft/src/UiStrings.h"
+#include "net/minecraft/src/gui/UiStrings.h"
 #include "LegacyTutorialWorld.h"
 
 #include "LegacyTipHud.h"
@@ -7,12 +7,12 @@
 #include <string>
 #include <vector>
 
-#include "net/minecraft/src/AnvilSaveConverter.h"
-#include "net/minecraft/src/ISaveFormat.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/PlayerControllerCreative.h"
-#include "net/minecraft/src/PlayerControllerSP.h"
-#include "net/minecraft/src/WorldInfo.h"
+#include "net/minecraft/src/world/AnvilSaveConverter.h"
+#include "net/minecraft/src/world/ISaveFormat.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/player/PlayerControllerCreative.h"
+#include "net/minecraft/src/player/PlayerControllerSP.h"
+#include "net/minecraft/src/world/WorldInfo.h"
 #include "platform/Log.h"
 #include "platform/Resources.h"
 #include "platform/Storage.h"

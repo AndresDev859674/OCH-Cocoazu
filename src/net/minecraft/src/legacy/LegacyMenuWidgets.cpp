@@ -13,12 +13,12 @@
 #include "LegacySceneState.h"
 #include "LegacyUiTexture.h"
 #include "LegacyUiTheme.h"
-#include "net/minecraft/src/ControlIcon.h"
-#include "net/minecraft/src/FontRenderer.h"
-#include "net/minecraft/src/Gui.h"
-#include "net/minecraft/src/HudSafeArea.h"
-#include "net/minecraft/src/Minecraft.h"
-#include "net/minecraft/src/RenderEngine.h"
+#include "net/minecraft/src/gui/ControlIcon.h"
+#include "net/minecraft/src/render/FontRenderer.h"
+#include "net/minecraft/src/gui/Gui.h"
+#include "net/minecraft/src/gui/HudSafeArea.h"
+#include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/render/RenderEngine.h"
 #include "platform/RenderAPI.h"
 
 namespace

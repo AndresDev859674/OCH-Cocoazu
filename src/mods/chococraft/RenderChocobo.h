@@ -1,6 +1,6 @@
 #pragma once
 
-#include "net/minecraft/src/RenderLiving.h"
+#include "net/minecraft/src/render/RenderLiving.h"
 #include "EntityChocobo.h"
 
 class ModelChocobo;

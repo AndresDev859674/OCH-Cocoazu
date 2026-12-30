@@ -1,7 +1,7 @@
 #include "platform/world/ChunkLocalDecorationTarget.h"
 
-#include "net/minecraft/src/Block.h"
-#include "net/minecraft/src/Material.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/blocks/Material.h"
 #include "platform/world/StructureReservation.h"
 
 void ChunkLocalDecorationTarget::bind(int_t chunkX, int_t chunkZ, byte_t *blockIds, byte_t *blockMetadata,

@@ -1,9 +1,9 @@
 #include "GuiWorldModsWarning.h"
 
 #include "ModManager.h"
-#include "net/minecraft/src/GuiButton.h"
-#include "net/minecraft/src/GuiSelectWorld.h"
-#include "net/minecraft/src/StringTranslate.h"
+#include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/gui/GuiSelectWorld.h"
+#include "net/minecraft/src/gui/StringTranslate.h"
 #include "client/Minecraft.h"
 
 #include <algorithm>
