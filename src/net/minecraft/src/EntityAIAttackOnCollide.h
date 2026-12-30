@@ -1,0 +1,42 @@
+#pragma once
+
+#include <typeinfo>
+
+#include "EntityAIBase.h"
+#include "java/Type.h"
+
+class EntityLiving;
+class EntityLivingBase;
+class PathEntity;
+class World;
+
+// net.minecraft.src.EntityAIAttackOnCollide
+class EntityAIAttackOnCollide : public EntityAIBase
+{
+public:
+	EntityAIAttackOnCollide(EntityLiving *attacker, const std::type_info &targetType, float speed, bool longMemory);
+	EntityAIAttackOnCollide(EntityLiving *attacker, float speed, bool longMemory);
+	~EntityAIAttackOnCollide() override;
+
+	bool shouldExecute() override;
+	bool continueExecuting() override;
+	void startExecuting() override;
+	void resetTask() override;
+	void updateTask() override;
+
+private:
+	EntityLivingBase *resolveTarget() const;
+	bool matchesTargetType(EntityLivingBase *target) const;
+
+	World *worldObj;
+	EntityLiving *attacker;
+	const std::type_info *classTarget;
+	int_t targetEntityId;
+	int_t attackTick;
+	float speedTowardsTarget;
+	bool longMemory;
+	PathEntity *pendingPath;
+	int_t delayCounter;
+	// Java 1.7.10 field_151497_i/j/k: target position at the last re-path.
+	double lastTargetX = 0.0, lastTargetY = 0.0, lastTargetZ = 0.0;
+};
