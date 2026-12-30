@@ -13,7 +13,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # The fork (AndresDev859674/OCH-Cocoazu) uses master.
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -22,7 +23,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 defaults:
   run:
@@ -66,6 +67,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             clang meson ninja-build pkg-config \
             libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
+            libxcursor-dev libxinerama-dev libxfixes-dev libxss-dev \
             libxkbcommon-dev libasound2-dev libpulse-dev \
             wayland-protocols libwayland-dev
 
@@ -133,6 +135,7 @@ jobs:
               apt-get install -y --no-install-recommends \
                 build-essential meson ninja-build pkg-config python3 \
                 libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
+                libxcursor-dev libxinerama-dev libxfixes-dev libxss-dev \
                 libxkbcommon-dev libasound2-dev libpulse-dev \
                 libwayland-dev wayland-protocols
               meson setup build --buildtype=release ${{ matrix.extra }} -Dplatform=pc -Dmc_log_level=0 \
