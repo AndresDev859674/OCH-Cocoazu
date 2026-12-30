@@ -225,6 +225,8 @@ void GameSettings::loadOptions()
 				}
 				if (key == "legacyUI")
 					legacyUI = value == "true";
+				if (key == "autoJump")
+					autoJump = value == "true";
 				if (key == "legacyLook")
 					legacyLook = value == "true";
 				if (key == "legacyCrafting")
@@ -533,7 +535,7 @@ void GameSettings::saveOptionsNow()
 		"invertYMouse", "mouseSensitivity", "fov", "viewDistance",
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
-		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
+		"legacyLook", "autoJump", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
 		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter", "ofFastRender", "ofDynamicFov", "ofVignette", "shaders",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
@@ -624,6 +626,7 @@ void GameSettings::saveOptionsNow()
 	printwriter << "selectedSkinP2:" << selectedSkinP2 << "\n";
 	printwriter << "legacyUI:" << (legacyUI ? "true" : "false") << "\n";
 	printwriter << "legacyLook:" << (legacyLook ? "true" : "false") << "\n";
+	printwriter << "autoJump:" << (autoJump ? "true" : "false") << "\n";
 	printwriter << "legacyCrafting:" << (legacyCrafting ? "true" : "false") << "\n";
 	printwriter << "legacyCreative:" << (legacyCreative ? "true" : "false") << "\n";
 	printwriter << "xboxStyleCrafting:" << (xboxStyleCrafting ? "true" : "false") << "\n";

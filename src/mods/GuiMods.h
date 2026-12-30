@@ -26,6 +26,7 @@ public:
     void actionPerformed(GuiButton *button) override;
     void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick) override;
     void mouseClicked(int_t x, int_t y, int_t button) override;
+    void mouseMovedOrUp(int_t x, int_t y, int_t button) override;
     void keyTyped(char_t c, int_t key) override;
     void handleSpecializedMenuInput() override;
     bool usesSpecializedMenuNavigation() const override;
@@ -59,6 +60,9 @@ private:
     FilterTab filterTab = FilterTab::All;
     int_t selectedIndex = 0;
     int_t scrollOffset = 0;
+    // Java UI scrollbar drag state (the Legacy UI uses its own bar).
+    bool draggingScrollbar = false;
+    int_t scrollbarGrabOffset = 0;
     bool searching = false;
     bool openLatch = true;
     GuiTextField *searchField = nullptr;

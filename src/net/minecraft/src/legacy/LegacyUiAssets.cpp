@@ -46,19 +46,24 @@ int_t resolveLegacyTitleTextureCached(LegacyTitleTextureCache &cache, RenderEngi
     if (!cache.resourceAvailable)
         return -1;
 
-    // No early return on the cached id: getTexture() is a map lookup, and it is
-    // also where a failed load gets retried. Returning the cached id kept the
-    // checkerboard forever once the logo failed to load while memory was low
-    // (user 09-12-2026: logo missing after leaving a world on the Xbox).
-
 #if PLATFORM_PS2
     // The banner is drawn scaled down to ~430 px; with the default nearest
     // filter the PS2 logo came out jagged (user 02-12-2026). %blur% makes
     // setupTexture pick the GS bilinear filter.
-    const int_t texture = engine->getTexture(std::string("%blur%") + path);
+    const std::string loadPath = std::string("%blur%") + path;
 #else
-    const int_t texture = engine->getTexture(path);
+    const std::string loadPath(path);
 #endif
+
+    // isTextureLoaded(loadPath) also verifies the map entry still belongs to
+    // this path: a release/reload may have recycled the numeric texture name.
+    // A failed load is retried because isTextureLoaded() is false for it, which
+    // keeps the checkerboard from getting stuck forever.
+    if (cache.texture >= 0 && renderTextureIsValid(cache.texture) &&
+        engine->isTextureLoaded(loadPath))
+        return cache.texture;
+
+    const int_t texture = engine->getTexture(loadPath);
     if (!renderTextureIsValid(texture))
         return -1;
 

@@ -80,6 +80,32 @@ void prepareFrame(Minecraft* minecraft)
 
 void drawFullscreenTexture(Minecraft* minecraft, int_t texture)
 {
+    float x0 = 0.0f;
+    float y0 = 0.0f;
+    float x1 = static_cast<float>(minecraft->displayWidth);
+    float y1 = static_cast<float>(minecraft->displayHeight);
+    const float displayWidth = static_cast<float>(minecraft->displayWidth);
+    const float displayHeight = static_cast<float>(minecraft->displayHeight);
+    // On a widescreen display the 4:3 logos are centred instead of stretched.
+    // PS2/Wii widescreen is anamorphic: the full 4:3 logical framebuffer is
+    // stretched to 16:9 by the output, so a 4:3 image keeps its proportions by
+    // occupying 3/4 of the framebuffer width. Desktop panels have square pixels,
+    // so there the 4:3 image is sized from the display height.
+    const bool widescreen = minecraft->gameSettings != nullptr && minecraft->gameSettings->widescreen;
+    if (widescreen && displayWidth > displayHeight)
+    {
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
+        const float side = displayWidth * 0.75f;
+#else
+        const float side = displayHeight * (4.0f / 3.0f);
+#endif
+        if (side < displayWidth)
+        {
+            x0 = (displayWidth - side) * 0.5f;
+            x1 = x0 + side;
+        }
+    }
+
     renderEnable(RenderCapability::Texture2D);
     renderDisable(RenderCapability::Blend);
     renderBindTexture(texture);
@@ -88,26 +114,10 @@ void drawFullscreenTexture(Minecraft* minecraft, int_t texture)
     Tessellator* tessellator = &Tessellator::instance;
     tessellator->startDrawingQuads();
     tessellator->setColorOpaque_I(0xffffff);
-    tessellator->addVertexWithUV(0.0f,
-                                 static_cast<float>(minecraft->displayHeight),
-                                 0.0f,
-                                 0.0f,
-                                 1.0f);
-    tessellator->addVertexWithUV(static_cast<float>(minecraft->displayWidth),
-                                 static_cast<float>(minecraft->displayHeight),
-                                 0.0f,
-                                 1.0f,
-                                 1.0f);
-    tessellator->addVertexWithUV(static_cast<float>(minecraft->displayWidth),
-                                 0.0f,
-                                 0.0f,
-                                 1.0f,
-                                 0.0f);
-    tessellator->addVertexWithUV(0.0f,
-                                 0.0f,
-                                 0.0f,
-                                 0.0f,
-                                 0.0f);
+    tessellator->addVertexWithUV(x0, y1, 0.0f, 0.0f, 1.0f);
+    tessellator->addVertexWithUV(x1, y1, 0.0f, 1.0f, 1.0f);
+    tessellator->addVertexWithUV(x1, y0, 0.0f, 1.0f, 0.0f);
+    tessellator->addVertexWithUV(x0, y0, 0.0f, 0.0f, 0.0f);
     tessellator->draw();
 }
 

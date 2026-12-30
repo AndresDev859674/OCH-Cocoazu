@@ -39,6 +39,7 @@
 #include "render/FontRenderer.h"
 #include "util/MathHelper.h"
 #include "GuiChat.h"
+#include "GuiContainer.h"
 #include "ChatLine.h"
 #include "ChatClickData.h"
 #include "render/Tessellator.h"
@@ -67,6 +68,8 @@ float xboxLightmapV();
 #include "legacy/LegacyControlTooltipHud.h"
 #include "legacy/LegacyTipHud.h"
 #include "legacy/LegacyHudLayout.h"
+#include "legacy/LegacyInterfaceSettings.h"
+#include "legacy/LegacyCraftingScreen.h"
 #if PLATFORM_PC_LEGACY || defined(PS2_PLATFORM)
 #include "pc/render/PcLegacyHudCachePolicy.h"
 #endif
@@ -120,6 +123,26 @@ namespace
 		tessellator.addVertexWithUV(x, y, zLevel,
 			static_cast<float_t>(texX) * textureScale,
 			static_cast<float_t>(texY) * textureScale);
+	}
+
+	// Shared Wii/LCE HUD transform: scale about the hotbar's bottom centre and
+	// stretch horizontally by 185/182 around the screen centre. Keeping the
+	// pivot on (sw / 2, hudHeight) means the same matrix works for 4:3 and 16:9.
+	void beginLegacyHudTransform(int_t sw, int_t hudHeight)
+	{
+		const float_t hudScale = LegacyInterfaceSettings::hudScale();
+		renderPushMatrix();
+		renderTranslate(static_cast<float_t>(sw) * 0.5f, static_cast<float_t>(hudHeight), 0.0f);
+		renderScale(hudScale, hudScale, 1.0f);
+		renderTranslate(-static_cast<float_t>(sw) * 0.5f, -static_cast<float_t>(hudHeight), 0.0f);
+		renderTranslate(static_cast<float_t>(sw) * 0.5f, 0.0f, 0.0f);
+		renderScale(legacyHudStretchX(), 1.0f, 1.0f);
+		renderTranslate(-static_cast<float_t>(sw) * 0.5f, 0.0f, 0.0f);
+	}
+
+	void endLegacyHudTransform()
+	{
+		renderPopMatrix();
 	}
 
 #if PLATFORM_PC_LEGACY || defined(PS2_PLATFORM)
@@ -1369,6 +1392,34 @@ void GuiIngame::pcLegacyRenderPlayerStatusHud(int_t sw, int_t sh)
 }
 #endif
 
+void GuiIngame::drawLegacyHotbarFrame(int_t sw, int_t sh, int_t currentItem)
+{
+	const int_t x = sw / 2 - 91;
+	const int_t y = sh - 22;
+	zLevel = -90.0f;
+
+	// The border/frame is fully opaque. Drawing it in strips around the slot
+	// interiors keeps the 1-bit-alpha PS2 texture path from turning the
+	// golden-brown slot fill opaque; the interiors get an explicit vertex
+	// alpha instead, so the world shows through like the PS3 Legacy bar.
+	renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+	drawTexturedModalRect(x, y, 0, 0, 182, 3);
+	drawTexturedModalRect(x, y + 19, 0, 19, 182, 3);
+	drawTexturedModalRect(x, y + 3, 0, 3, 3, 16);
+	for (int_t slot = 0; slot < 8; ++slot)
+		drawTexturedModalRect(x + slot * 20 + 19, y + 3, slot * 20 + 19, 3, 4, 16);
+	drawTexturedModalRect(x + 179, y + 3, 179, 3, 3, 16);
+
+	renderColor4f(1.0f, 1.0f, 1.0f, legacyHotbarSlotOpacity());
+	for (int_t slot = 0; slot < 9; ++slot)
+		drawTexturedModalRect(x + slot * 20 + 3, y + 3, slot * 20 + 3, 3, 16, 16);
+	renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
+	// LCE selection frame: the full 24x24 art (the outer pixels stick out one
+	// unit above and below the bar).
+	drawTexturedModalRect((x - 1) + currentItem * 20, y - 1, 0, 22, 24, 24);
+}
+
 #ifdef PS2_PLATFORM
 void GuiIngame::ps2RenderHotbarFrame(int_t sw, int_t sh, int_t currentItem)
 {
@@ -1558,21 +1609,43 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	InventoryPlayer *inv = mc->thePlayer->inventory;
 	const bool isSplit = mc->isSplitScreenActive();
 	const HudSafeInsets hudSafe = computeHudSafeInsets(mc, sw, sh, true);
-	const int_t hudBottomInset = mc->gameSettings->legacyUI ? legacyHudBottomInset(isSplit) : 0;
+	const bool legacyUi = mc->gameSettings->legacyUI;
+	const int_t hudBottomInset = legacyUi ? legacyHudBottomInset(isSplit) : 0;
 	const int_t hudHeight = sh - hudSafe.bottom - hudBottomInset;
+	// Legacy containers/crafting/pause hide the hotbar+status cluster behind
+	// their own panels, like the Wii build does. Chat is not a pause screen and
+	// keeps the HUD visible.
+	const bool hideHotbarHud = legacyUi && (!LegacyInterfaceSettings::displayHud ||
+		(mc->currentScreen != nullptr &&
+		 ((mc->currentScreen->doesGuiPauseGame() && dynamic_cast<GuiChat *>(mc->currentScreen) == nullptr) ||
+		  dynamic_cast<GuiContainer *>(mc->currentScreen) != nullptr ||
+		  dynamic_cast<LegacyCraftingScreen *>(mc->currentScreen) != nullptr)));
+	if (!hideHotbarHud)
+	{
+		if (legacyUi)
+		{
+			beginLegacyHudTransform(sw, hudHeight);
+			drawLegacyHotbarFrame(sw, hudHeight, inv->currentItem);
+			endLegacyHudTransform();
+		}
+		else
+		{
 #if PLATFORM_PC_LEGACY
-	pcLegacyRenderHotbarFrame(sw, hudHeight, inv->currentItem);
+			pcLegacyRenderHotbarFrame(sw, hudHeight, inv->currentItem);
 #elif defined(PS2_PLATFORM)
-	ps2RenderHotbarFrame(sw, hudHeight, inv->currentItem);
+			ps2RenderHotbarFrame(sw, hudHeight, inv->currentItem);
 #else
-	zLevel = -90.0f;
-	drawTexturedModalRect(sw / 2 - 91, hudHeight - 22, 0,  0, 182, 22);
-	drawTexturedModalRect((sw / 2 - 91 - 1) + inv->currentItem * 20, hudHeight - 22 - 1, 0, 22, 24, 22);
+			zLevel = -90.0f;
+			drawTexturedModalRect(sw / 2 - 91, hudHeight - 22, 0,  0, 182, 22);
+			drawTexturedModalRect((sw / 2 - 91 - 1) + inv->currentItem * 20, hudHeight - 22 - 1, 0, 22, 24, 22);
+			zLevel = 0.0f;
 #endif
+		}
+	}
 	// 1.16.5 IngameGui.renderHotbar: offhand frame left of the hotbar, only
 	// while it holds something. 1.5.2 gui.png has no offhand frame, so build
 	// one from the hotbar's first cell and its right border column.
-	if (inv->offhandInventory != nullptr)
+	if (!hideHotbarHud && inv->offhandInventory != nullptr)
 	{
 		zLevel = -90.0f;
 		drawTexturedModalRect(sw / 2 - 91 - 29, hudHeight - 22, 0, 0, 21, 22);
@@ -1603,9 +1676,19 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	if (mc->gameSettings->animatedCharacter)
 		renderAnimatedCharacter(sw, sh);
 
+	// Hearts, hunger, armour and the XP bar all sample icons.png. The paper doll
+	// above binds the player skin, so rebind the atlas instead of inheriting
+	// whatever the last overlay left bound (that turned the icons into slivers
+	// of an unrelated texture whenever the doll was visible).
+	renderBindTexture(mc->renderEngine->getTexture("/gui/icons.png"));
+
 	// [FIX DEFENSIVO] Verificación contra nullptr en mc->playerController antes de consultar shouldDrawHUD()
-	if (mc->playerController != nullptr && mc->playerController->shouldDrawHUD())
+	if (!hideHotbarHud && mc->playerController != nullptr && mc->playerController->shouldDrawHUD())
 	{
+		renderEnable(RenderCapability::Blend);
+		renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+		if (legacyUi)
+			beginLegacyHudTransform(sw, hudHeight);
 #if PLATFORM_PC_LEGACY
 		pcLegacyRenderPlayerStatusHud(sw, hudHeight);
 #elif defined(PS2_PLATFORM)
@@ -1613,6 +1696,8 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 #else
 		renderPlayerStatusHudUncached(sw, hudHeight);
 #endif
+		if (legacyUi)
+			endLegacyHudTransform();
 	}
 
 	renderDisable(RenderCapability::Blend);
@@ -1621,7 +1706,9 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	const std::uint32_t cycHudItems = platformProfileRenderPhaseBegin();
 #endif
 	RenderHelper::enableGUIStandardItemLighting();
-	for (int_t l1 = 0; l1 < 9; l1++)
+	if (legacyUi)
+		beginLegacyHudTransform(sw, hudHeight);
+	for (int_t l1 = 0; l1 < 9 && !hideHotbarHud; l1++)
 	{
 		int_t ix = (sw / 2 - 90) + l1 * 20 + 2;
 		int_t iy = hudHeight - 16 - 3;
@@ -1636,6 +1723,8 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 		renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 		renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
 	}
+	if (legacyUi)
+		endLegacyHudTransform();
 	RenderHelper::disableStandardItemLighting();
 #if PLATFORM_PROFILE_RENDER_PHASES
 	platformProfileRenderPhaseEnd(cycHudItems, PlatformRenderPhase::HudItems);
@@ -1657,8 +1746,8 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 
 	// [FIX DEFENSIVO] Verificación contra nullptr en mc->playerController
 	// Java 1.6.4: no level number while the jump bar is up (riding a horse).
-	if (mc->playerController != nullptr && mc->playerController->func_35642_f() && mc->thePlayer->experienceLevel > 0 &&
-	    !mc->thePlayer->isRidingHorse())
+	if (!hideHotbarHud && mc->playerController != nullptr && mc->playerController->func_35642_f() &&
+	    mc->thePlayer->experienceLevel > 0 && !mc->thePlayer->isRidingHorse())
 	{
 		const std::string level = std::to_string(mc->thePlayer->experienceLevel);
 		const int_t color = 0x80ff20;

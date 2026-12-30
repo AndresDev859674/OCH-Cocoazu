@@ -28,6 +28,7 @@ typical Debian/Ubuntu set is::
 
     sudo apt install build-essential ninja-build python3 \
         libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
+        libxcursor-dev libxinerama-dev libxfixes-dev libxss-dev \
         libxkbcommon-dev libasound2-dev libpulse-dev wayland-protocols \
         libwayland-dev
 

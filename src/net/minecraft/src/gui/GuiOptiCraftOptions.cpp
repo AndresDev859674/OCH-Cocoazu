@@ -16,6 +16,7 @@
 #include "platform/PlatformConfig.h"
 #include "platform/PlatformUserSettings.h"
 #include "net/minecraft/src/legacy/LegacyUiPolicy.h"
+#include "net/minecraft/src/legacy/LegacyHeritageOptions.h"
 
 namespace
 {
@@ -29,6 +30,10 @@ constexpr int_t BUTTON_EDIT_PLAYER_NAME = 206;
 constexpr int_t BUTTON_LEGACY_CRAFTING = 207;
 constexpr int_t BUTTON_LEGACY_CREATIVE = 208;
 constexpr int_t BUTTON_ON_SCREEN_HINTS = 209;
+constexpr int_t BUTTON_AUTO_JUMP = 210;
+constexpr int_t BUTTON_MENU_BACKGROUND = 211;
+constexpr int_t BUTTON_MAIN_MENU_STYLE = 212;
+constexpr int_t BUTTON_SPLITSCREEN_LAYOUT = 213;
 }
 
 GuiOptiCraftOptions::GuiOptiCraftOptions(GuiScreen *parent, GameSettings *options)
@@ -106,6 +111,29 @@ void GuiOptiCraftOptions::initGui()
 	controlList.push_back(new GuiButton(BUTTON_ON_SCREEN_HINTS, width / 2 - 100, by,
 		uiText("On-Screen Hints: ") + std::string(settings->onScreenHints ? uiText("ON") : uiText("OFF"))));
 	by += 24;
+
+	controlList.push_back(new GuiButton(BUTTON_AUTO_JUMP, width / 2 - 100, by,
+		uiText("Auto-Jump: ") + std::string(settings->autoJump ? uiText("ON") : uiText("OFF"))));
+	by += 24;
+
+#if PLATFORM_PS2
+	controlList.push_back(new GuiButton(BUTTON_SPLITSCREEN_LAYOUT, width / 2 - 100, by,
+		settings->getKeyBinding(EnumOptions::SPLITSCREEN_LAYOUT)));
+	by += 24;
+#endif
+
+	if (legacyMenuBackgroundInHeritage(width, height))
+	{
+		controlList.push_back(new GuiButton(BUTTON_MENU_BACKGROUND, width / 2 - 100, by,
+			legacyMenuBackgroundButtonText(settings)));
+		by += 24;
+	}
+	if (legacyMainMenuStyleInHeritage(width, height))
+	{
+		controlList.push_back(new GuiButton(BUTTON_MAIN_MENU_STYLE, width / 2 - 100, by,
+			legacyMainMenuStyleButtonText(settings)));
+		by += 24;
+	}
 
 	controlList.push_back(new GuiButton(BUTTON_DONE, width / 2 - 100, by + 4, uiText("Done")));
 }
@@ -240,6 +268,32 @@ void GuiOptiCraftOptions::actionPerformed(GuiButton *button)
 	{
 		settings->onScreenHints = !settings->onScreenHints;
 		button->displayString = uiText("On-Screen Hints: ") + std::string(settings->onScreenHints ? uiText("ON") : uiText("OFF"));
+		settings->saveOptions();
+		return;
+	}
+	if (button->id == BUTTON_AUTO_JUMP)
+	{
+		settings->autoJump = !settings->autoJump;
+		button->displayString = uiText("Auto-Jump: ") + std::string(settings->autoJump ? uiText("ON") : uiText("OFF"));
+		settings->saveOptions();
+		return;
+	}
+	if (button->id == BUTTON_MENU_BACKGROUND)
+	{
+		legacyCycleMenuBackground(settings);
+		button->displayString = legacyMenuBackgroundButtonText(settings);
+		return;
+	}
+	if (button->id == BUTTON_MAIN_MENU_STYLE)
+	{
+		legacyToggleMainMenuStyle(settings);
+		button->displayString = legacyMainMenuStyleButtonText(settings);
+		return;
+	}
+	if (button->id == BUTTON_SPLITSCREEN_LAYOUT)
+	{
+		settings->setOptionValue(EnumOptions::SPLITSCREEN_LAYOUT, 1);
+		button->displayString = settings->getKeyBinding(EnumOptions::SPLITSCREEN_LAYOUT);
 		settings->saveOptions();
 		return;
 	}

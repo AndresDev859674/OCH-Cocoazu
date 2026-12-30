@@ -20,6 +20,8 @@
 #include "core/Minecraft.h"
 #include "stats/StatFileWriter.h"
 #include "world/World.h"
+#include "entities/EntityPlayer.h"
+#include "entities/EntityPlayerSP.h"
 #include "sound/SoundManager.h"
 #include "java/System.h"
 #include "pc/lwjgl/Keyboard.h"
@@ -337,5 +339,14 @@ void GuiIngameMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 		drawString(fontRenderer, uiText("Saving level.."), 8, height - 16, k << 16 | k << 8 | k);
 	}
 	drawCenteredString(fontRenderer, uiText("Game menu"), width / 2, 40, 0xffffff);
+	if (mc->thePlayer != nullptr)
+	{
+		const std::string label = uiText("Score: ");
+		const std::string value = std::to_string(mc->thePlayer->getScore());
+		const int_t startX = width / 2 - (fontRenderer->getStringWidth(label) +
+			fontRenderer->getStringWidth(value)) / 2;
+		drawString(fontRenderer, label, startX, 54, 0xffffff);
+		drawString(fontRenderer, value, startX + fontRenderer->getStringWidth(label), 54, 0xffff00);
+	}
 	GuiScreen::drawScreen(mouseX, mouseY, partialTick);
 }

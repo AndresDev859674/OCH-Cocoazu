@@ -37,6 +37,58 @@
 
 namespace
 {
+// Java UI list geometry, shared by the draw code, the row hit-test and the
+// scrollbar drag so the three cannot drift apart.
+struct ModsListLayout
+{
+    int_t listX = 0;
+    int_t listW = 0;
+    int_t listY = 0;
+    int_t rowH = 26;
+    int_t visibleRows = 1;
+    int_t count = 0;
+    int_t trackY = 0;
+    int_t trackH = 0;
+    int_t thumbY = 0;
+    int_t thumbH = 0;
+    int_t maxScroll = 1;
+};
+
+ModsListLayout modsListLayout(int_t width, int_t height, int_t count, int_t scrollOffset)
+{
+    ModsListLayout l;
+    l.count = count;
+    const int_t bottomLimit = height - 52;
+    const int_t panelW = std::min<int_t>(width - 12, 520);
+    const int_t panelX = (width - panelW) / 2;
+    const int_t panelH = std::max<int_t>(110, bottomLimit - 6);
+    const int_t topY = 6;
+    const int_t headerY = topY + 6;
+    const int_t barY = headerY + 13;
+    const int_t contentY = barY + 16;
+    const int_t contentBottom = topY + panelH - 6;
+    const bool wide = width >= 420;
+    l.listX = panelX + 8;
+    l.listW = wide ? (panelW * 58 / 100 - 10) : (panelW - 16);
+    l.listY = contentY;
+    const int_t listH = wide ? (contentBottom - contentY) : (contentBottom - contentY - 26);
+    l.visibleRows = std::max<int_t>(1, listH / l.rowH);
+    l.trackY = contentY;
+    l.trackH = l.visibleRows * l.rowH - 2;
+    l.maxScroll = std::max<int_t>(1, count - l.visibleRows);
+    l.thumbH = std::max<int_t>(10, (l.trackH * l.visibleRows) / std::max<int_t>(1, count));
+    l.thumbY = l.trackY + ((l.trackH - l.thumbH) * scrollOffset) / l.maxScroll;
+    return l;
+}
+
+int_t modsScrollFromThumbY(const ModsListLayout &l, int_t thumbTop)
+{
+    if (l.trackH <= l.thumbH)
+        return 0;
+    const int_t clamped = std::clamp<int_t>(thumbTop, l.trackY, l.trackY + l.trackH - l.thumbH);
+    return ((clamped - l.trackY) * l.maxScroll + (l.trackH - l.thumbH) / 2) / (l.trackH - l.thumbH);
+}
+
 bool catalogIsSpanish()
 {
     StringTranslate *tr = StringTranslate::getInstance();
@@ -433,20 +485,38 @@ void GuiMods::mouseClicked(int_t x, int_t y, int_t button)
     // Hit-test visible catalog cards in Java UI
     if (!isLegacyMode() && button == 0)
     {
-        const bool wide = (width >= 420);
-        const int_t listX = wide ? 12 : (width - std::min<int_t>(300, width - 12)) / 2;
-        const int_t listW = wide ? (width * 56 / 100 - 16) : std::min<int_t>(300, width - 12);
-        const int_t listY = 42;
-        const int_t rowH = 26;
-        const int_t listH = height - 52 - listY;
-        const int_t vis = std::max<int_t>(1, listH / rowH);
-        if (x >= listX && x < listX + listW && y >= listY && y < listY + vis * rowH)
+        const int_t count = static_cast<int_t>(filteredEntries.size());
+        const ModsListLayout l = modsListLayout(width, height, count, scrollOffset);
+
+        // Scrollbar first: it sits on the list's right edge.
+        if (count > l.visibleRows && x >= l.listX + l.listW - 5 && x <= l.listX + l.listW + 1 &&
+            y >= l.trackY && y < l.trackY + l.trackH)
         {
-            const int_t row = (y - listY) / rowH;
+            if (y >= l.thumbY && y < l.thumbY + l.thumbH)
+                scrollbarGrabOffset = y - l.thumbY;
+            else
+            {
+                scrollbarGrabOffset = l.thumbH / 2;
+                scrollOffset = std::clamp<int_t>(modsScrollFromThumbY(l, y - scrollbarGrabOffset), 0, l.maxScroll);
+            }
+            // Keep the selection inside the window: drawScreen() clamps the
+            // scroll back to the selected row otherwise.
+            if (selectedIndex < scrollOffset)
+                selectedIndex = scrollOffset;
+            if (selectedIndex >= scrollOffset + l.visibleRows)
+                selectedIndex = scrollOffset + l.visibleRows - 1;
+            refreshActionButtons();
+            draggingScrollbar = true;
+            return;
+        }
+
+        if (x >= l.listX && x < l.listX + l.listW && y >= l.listY && y < l.listY + l.visibleRows * l.rowH)
+        {
+            const int_t row = (y - l.listY) / l.rowH;
             const int_t idx = scrollOffset + row;
             if (idx >= 0 && idx < static_cast<int_t>(filteredEntries.size()))
             {
-                if (idx == selectedIndex && x >= listX + listW - 70)
+                if (idx == selectedIndex && x >= l.listX + l.listW - 70)
                     toggleSelectedMod();
                 else
                 {
@@ -461,6 +531,28 @@ void GuiMods::mouseClicked(int_t x, int_t y, int_t button)
     }
 
     GuiScreen::mouseClicked(x, y, button);
+}
+
+void GuiMods::mouseMovedOrUp(int_t x, int_t y, int_t button)
+{
+    if (draggingScrollbar)
+    {
+        if (button == 0)
+        {
+            draggingScrollbar = false;
+            return;
+        }
+        const int_t count = static_cast<int_t>(filteredEntries.size());
+        const ModsListLayout l = modsListLayout(width, height, count, scrollOffset);
+        scrollOffset = std::clamp<int_t>(modsScrollFromThumbY(l, y - scrollbarGrabOffset), 0, l.maxScroll);
+        if (selectedIndex < scrollOffset)
+            selectedIndex = scrollOffset;
+        if (selectedIndex >= scrollOffset + l.visibleRows)
+            selectedIndex = scrollOffset + l.visibleRows - 1;
+        refreshActionButtons();
+        return;
+    }
+    GuiScreen::mouseMovedOrUp(x, y, button);
 }
 
 void GuiMods::keyTyped(char_t c, int_t key)
@@ -932,16 +1024,16 @@ void GuiMods::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
             drawString(fontRenderer, fitText(fontRenderer, entry.description, txtMaxW), txtX, ry + 13, sel ? 0xDDDDDD : 0x999999);
         }
 
-        // Scrollbar
-        if (count > visibleRows)
+        // Scrollbar (drag with the mouse; geometry shared with the hit-test)
         {
-            const int_t tx = listX + listW - 3;
-            const int_t th = visibleRows * rowH - 2;
-            drawRect(tx, contentY, tx + 3, contentY + th, static_cast<int_t>(0x70000000u));
-            const int_t maxScr = std::max<int_t>(1, count - visibleRows);
-            const int_t thumbH = std::max<int_t>(10, (th * visibleRows) / count);
-            const int_t thumbY = contentY + ((th - thumbH) * scrollOffset) / maxScr;
-            drawRect(tx, thumbY, tx + 3, thumbY + thumbH, static_cast<int_t>(0xFFDDDDDDu));
+            const ModsListLayout bar = modsListLayout(width, height, count, scrollOffset);
+            if (count > bar.visibleRows)
+            {
+                drawRect(bar.listX + bar.listW - 3, bar.trackY,
+                    bar.listX + bar.listW, bar.trackY + bar.trackH, static_cast<int_t>(0x70000000u));
+                drawRect(bar.listX + bar.listW - 3, bar.thumbY,
+                    bar.listX + bar.listW, bar.thumbY + bar.thumbH, static_cast<int_t>(0xFFDDDDDDu));
+            }
         }
 
         // 4. Store Detail Card (side card in 720p, compact strip in 480p)

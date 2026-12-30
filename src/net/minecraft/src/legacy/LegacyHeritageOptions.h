@@ -57,6 +57,7 @@ private:
     LegacyOptionCheckbox *xboxStyleCraftingCheckbox;
     LegacyOptionCheckbox *legacyCreativeCheckbox;
     LegacyOptionCheckbox *onScreenHintsCheckbox;
+    LegacyOptionCheckbox *autoJumpCheckbox;
 
     LegacyOptionCheckbox *alternativeControlsCheckbox;
 };

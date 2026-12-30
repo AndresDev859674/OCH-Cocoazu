@@ -39,10 +39,11 @@ constexpr int_t BUTTON_XBOX_STYLE_CRAFTING = 611;
 constexpr int_t BUTTON_ON_SCREEN_HINTS = 612;
 constexpr int_t BUTTON_MENU_BACKGROUND = 613;
 constexpr int_t BUTTON_MAIN_MENU_STYLE = 614;
+constexpr int_t BUTTON_AUTO_JUMP = 615;
 
 int_t heritageBaseRowCount()
 {
-    int_t rowCount = 8; // player name label, player name field, Legacy UI, Legacy Look, Legacy Crafting, Legacy Creative, On-Screen Hints, Done
+    int_t rowCount = 9; // player name label, player name field, Legacy UI, Legacy Look, Legacy Crafting, Legacy Creative, On-Screen Hints, Auto-Jump, Done
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
     ++rowCount;
 #endif
@@ -120,7 +121,7 @@ LegacyHeritageOptions::LegacyHeritageOptions(GuiScreen *parent, GameSettings *se
     LegacyOptionsBackgroundMode backgroundModeValue)
     : LegacyOptionsScreen(parent, settingsValue, backgroundModeValue), nameField(nullptr), nameField2(nullptr), legacyUiCheckbox(nullptr),
       legacyLookCheckbox(nullptr), legacyCraftingCheckbox(nullptr), xboxStyleCraftingCheckbox(nullptr), legacyCreativeCheckbox(nullptr),
-      onScreenHintsCheckbox(nullptr), alternativeControlsCheckbox(nullptr)
+      onScreenHintsCheckbox(nullptr), autoJumpCheckbox(nullptr), alternativeControlsCheckbox(nullptr)
 {
 }
 
@@ -211,6 +212,10 @@ void LegacyHeritageOptions::initGui()
     onScreenHintsCheckbox = new LegacyOptionCheckbox(BUTTON_ON_SCREEN_HINTS, x, legacyLayout.rowY(row++), w, h,
         uiText("On-Screen Hints"), settings->onScreenHints);
     controlList.push_back(onScreenHintsCheckbox);
+
+    autoJumpCheckbox = new LegacyOptionCheckbox(BUTTON_AUTO_JUMP, x, legacyLayout.rowY(row++), w, h,
+        uiText("Auto-Jump"), settings->autoJump);
+    controlList.push_back(autoJumpCheckbox);
 
     if (showMenuBackground)
         controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, legacyLayout.rowY(row++), w, h,
@@ -425,6 +430,15 @@ void LegacyHeritageOptions::actionPerformed(GuiButton *button)
         settings->onScreenHints = !settings->onScreenHints;
         if (onScreenHintsCheckbox != nullptr)
             onScreenHintsCheckbox->setChecked(settings->onScreenHints);
+        settings->saveOptions();
+        return;
+    }
+
+    if (button->id == BUTTON_AUTO_JUMP)
+    {
+        settings->autoJump = !settings->autoJump;
+        if (autoJumpCheckbox != nullptr)
+            autoJumpCheckbox->setChecked(settings->autoJump);
         settings->saveOptions();
         return;
     }

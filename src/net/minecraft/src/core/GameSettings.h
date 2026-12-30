@@ -178,6 +178,9 @@ public:
 	std::string selectedSkinP2;
 	bool legacyUI;
 	bool legacyLook;
+	// Hop onto one-block steps while walking into them (Java Edition's
+	// auto-jump). Driven by EntityPlayerSP.
+	bool autoJump;
 	// Console crafting menu (tabs + recipe list) instead of the crafting grid.
 	// Only a front end: it crafts through the same container clicks.
 	bool legacyCrafting;

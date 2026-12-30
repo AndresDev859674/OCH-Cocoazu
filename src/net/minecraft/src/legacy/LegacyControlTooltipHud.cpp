@@ -9,6 +9,28 @@
 #include "net/minecraft/src/core/GameSettings.h"
 #include "net/minecraft/src/gui/HudSafeArea.h"
 #include "net/minecraft/src/core/Minecraft.h"
+#include "net/minecraft/src/blocks/Block.h"
+#include "net/minecraft/src/entities/EntityCreeper.h"
+#include "net/minecraft/src/entities/EntityPlayer.h"
+#include "net/minecraft/src/entities/EntityPlayerSP.h"
+#include "net/minecraft/src/player/FoodStats.h"
+#include "net/minecraft/src/inventory/InventoryPlayer.h"
+#include "net/minecraft/src/items/Item.h"
+#include "net/minecraft/src/items/ItemArmor.h"
+#include "net/minecraft/src/items/ItemAxe.h"
+#include "net/minecraft/src/items/ItemEgg.h"
+#include "net/minecraft/src/items/ItemEnderPearl.h"
+#include "net/minecraft/src/items/ItemExpBottle.h"
+#include "net/minecraft/src/items/ItemPotion.h"
+#include "net/minecraft/src/items/ItemSnowball.h"
+#include "net/minecraft/src/items/ItemStack.h"
+#include "net/minecraft/src/items/ItemSword.h"
+#include "net/minecraft/src/enums/EnumAction.h"
+#include "net/minecraft/src/enchantments/Enchantment.h"
+#include "net/minecraft/src/enchantments/EnchantmentHelper.h"
+#include "net/minecraft/src/util/MovingObjectPosition.h"
+#include "net/minecraft/src/player/PlayerController.h"
+#include "net/minecraft/src/world/World.h"
 #include "platform/LegacyControlPromptBackend.h"
 #include "platform/PlatformTuning.h"
 #include "platform/RenderAPI.h"
@@ -31,14 +53,153 @@ std::string actionName(LegacyControlAction action)
     switch (action)
     {
     case LegacyControlAction::Inventory: return uiText("Inventory");
-    case LegacyControlAction::Crafting: return uiText("Crafting");
+    case LegacyControlAction::Crafting:
+    {
+        // Creative mode: the Crafting button opens the creative menu instead.
+        Minecraft *mc = Minecraft::getMinecraft();
+        if (mc != nullptr && mc->playerController != nullptr && mc->playerController->isInCreativeMode())
+            return uiText("Creative");
+        return uiText("Crafting");
+    }
     case LegacyControlAction::Drop: return uiText("Drop");
     case LegacyControlAction::Jump: return uiText("Jump");
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
+    // These two slots only appear on console while the crosshair/held item
+    // gives them a context, so they carry the Legacy wording.
+    case LegacyControlAction::Attack: return uiText("Mine");
+    case LegacyControlAction::Use: return uiText("Place");
+#else
     case LegacyControlAction::Attack: return uiText("Attack");
     case LegacyControlAction::Use: return uiText("Use");
+#endif
     }
     return "";
 }
+
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
+// Hint for the held item itself (independent of the crosshair): Draw / Eat /
+// Drink / Throw / Equip, or empty. Plain pointer and type checks only.
+std::string heldItemHint(Minecraft *mc, ItemStack *held)
+{
+    if (held == nullptr || held->getItem() == nullptr || mc == nullptr || mc->thePlayer == nullptr)
+        return std::string();
+    Item *item = held->getItem();
+    EntityPlayer *player = mc->thePlayer;
+    const EnumAction action = item->getItemUseAction(held);
+    if (action == EnumAction::bow)
+    {
+        const bool infinite = player->capabilities.isCreativeMode ||
+            (Enchantment::infinity != nullptr &&
+             EnchantmentHelper::getEnchantmentLevel(Enchantment::infinity->effectId, held) > 0);
+        const bool hasArrow = Item::arrow != nullptr && player->inventory != nullptr &&
+            player->inventory->getInventorySlotContainItem(Item::arrow->shiftedIndex) >= 0;
+        if (infinite || hasArrow)
+            return uiText("Draw");
+        return std::string();
+    }
+    if (action == EnumAction::eat)
+    {
+        FoodStats *food = player->getFoodStats();
+        if (food != nullptr && food->needFood())
+            return uiText("Eat");
+        return std::string();
+    }
+    if (action == EnumAction::drink)
+    {
+        if (dynamic_cast<ItemPotion *>(item) != nullptr && ItemPotion::isSplash(held->getItemDamage()))
+            return uiText("Throw");
+        return uiText("Drink");
+    }
+    if (dynamic_cast<ItemSnowball *>(item) != nullptr || dynamic_cast<ItemEgg *>(item) != nullptr ||
+        dynamic_cast<ItemEnderPearl *>(item) != nullptr || dynamic_cast<ItemExpBottle *>(item) != nullptr)
+        return uiText("Throw");
+    if (dynamic_cast<ItemArmor *>(item) != nullptr)
+        return uiText("Equip");
+    return std::string();
+}
+
+// Contextual Legacy hints, decided from plain pointer checks only. An empty
+// name hides the slot:
+//   Attack slot: "Mine" on a block, "Hit" on an entity.
+//   Use slot:    "Block" whenever a sword is held; otherwise "Use" on a
+//                crafting table / furnace / enchanting table / brewing stand,
+//                "Open" on a chest, "Sleep" on a bed, "Place" when holding a
+//                block and aiming at a block, or the held-item action.
+void hintContext(Minecraft *mc, std::string &attackName, std::string &useName)
+{
+    attackName.clear();
+    useName.clear();
+    if (mc == nullptr || mc->thePlayer == nullptr)
+        return;
+    ItemStack *held = mc->thePlayer->inventory != nullptr ? mc->thePlayer->inventory->getCurrentItem() : nullptr;
+    const bool sword = held != nullptr && held->getItem() != nullptr &&
+        dynamic_cast<ItemSword *>(held->getItem()) != nullptr;
+
+    const MovingObjectPosition *hit = mc->objectMouseOver;
+    const bool tile = hit != nullptr && hit->typeOfHit == EnumMovingObjectType::TILE;
+    const bool entity = hit != nullptr && hit->typeOfHit == EnumMovingObjectType::ENTITY;
+    if (tile)
+        attackName = uiText("Mine");
+    else if (entity)
+        attackName = uiText("Hit");
+
+    if (sword)
+    {
+        useName = uiText("Block");
+        return;
+    }
+    const bool flint = held != nullptr && Item::flintAndSteel != nullptr &&
+        held->itemID == Item::flintAndSteel->shiftedIndex;
+    if (flint && entity && hit->entityHit != nullptr &&
+        dynamic_cast<EntityCreeper *>(hit->entityHit) != nullptr)
+    {
+        useName = uiText("Ignite");
+        return;
+    }
+    if (!tile)
+    {
+        useName = heldItemHint(mc, held);
+        return;
+    }
+    int_t id = 0;
+    if (mc->theWorld != nullptr)
+        id = mc->theWorld->getBlockId(hit->blockX, hit->blockY, hit->blockZ);
+    if (id > 0)
+    {
+        if ((Block::workbench != nullptr && id == Block::workbench->blockID) ||
+            (Block::stoneOvenIdle != nullptr && id == Block::stoneOvenIdle->blockID) ||
+            (Block::stoneOvenActive != nullptr && id == Block::stoneOvenActive->blockID) ||
+            (Block::enchantmentTable != nullptr && id == Block::enchantmentTable->blockID) ||
+            (Block::brewingStand != nullptr && id == Block::brewingStand->blockID))
+        {
+            useName = uiText("Use");
+            return;
+        }
+        if (Block::blockBed != nullptr && id == Block::blockBed->blockID)
+        {
+            useName = uiText("Sleep");
+            return;
+        }
+        if (Block::chest != nullptr && id == Block::chest->blockID)
+        {
+            useName = uiText("Open");
+            return;
+        }
+    }
+    if (flint)
+    {
+        useName = uiText("Ignite");
+        return;
+    }
+    if (held != nullptr && held->itemID > 0 && held->itemID < Block::BLOCK_REGISTRY_SIZE &&
+        Block::blocksList[held->itemID] != nullptr)
+    {
+        useName = uiText("Place");
+        return;
+    }
+    useName = heldItemHint(mc, held);
+}
+#endif
 
 LegacyControlAction actionAt(int_t index)
 {
@@ -47,8 +208,15 @@ LegacyControlAction actionAt(int_t index)
     case 0: return LegacyControlAction::Inventory;
     case 1: return LegacyControlAction::Crafting;
     case 2: return LegacyControlAction::Jump;
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
+    // Place/Use sits left of Mine/Hit (Legacy order).
+    case 3: return LegacyControlAction::Use;
+    case 4: return LegacyControlAction::Attack;
+#else
     case 3: return LegacyControlAction::Attack;
-    default: return LegacyControlAction::Use;
+    case 4: return LegacyControlAction::Use;
+#endif
+    default: return LegacyControlAction::Jump;
     }
 }
 
@@ -107,6 +275,7 @@ struct PromptRow
     std::string language;
     std::string labels[PROMPT_COUNT];
     std::string texts[PROMPT_COUNT];
+    std::string names[PROMPT_COUNT];   // contextual action names, empty = default
     int_t x[PROMPT_COUNT];
     ControlIcon icons[PROMPT_COUNT];
     int_t y;
@@ -120,9 +289,10 @@ struct PromptRow
     RenderCapturedMesh captured;
     bool capturedValid;
     bool valid;
+    bool creative;
 
     PromptRow() : y(0), screenWidth(-1), screenHeight(-1), safeLeft(0), safeRight(0), safeBottom(0),
-                  fontOwner(nullptr), fontRevision(0), capturedValid(false), valid(false)
+                  fontOwner(nullptr), fontRevision(0), capturedValid(false), valid(false), creative(false)
     {
         for (int_t i = 0; i < PROMPT_COUNT; ++i)
             x[i] = 0;
@@ -142,9 +312,30 @@ bool refreshRowKey(Minecraft *mc, const GameSettings &settings, FontRenderer *fo
         row.safeLeft == safe.left && row.safeRight == safe.right && row.safeBottom == safe.bottom &&
         row.fontOwner == font && row.fontRevision == fontRevision && row.language == settings.language;
     row.language = settings.language;
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
+    const bool creative = mc != nullptr && mc->playerController != nullptr &&
+        mc->playerController->isInCreativeMode();
+    if (row.creative != creative)
+        hit = false;
+    row.creative = creative;
+    std::string attackName, useName;
+    hintContext(mc, attackName, useName);
+#endif
     for (int_t i = 0; i < PROMPT_COUNT; ++i)
     {
         std::string label = legacyControlPromptLabel(settings, actionAt(i));
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
+        // Like the console editions: Inventory and Crafting are always
+        // listed; Jump stays off the row; Use (Place/Open/...) and Attack
+        // (Mine/Hit) appear only when the crosshair/held item gives them a
+        // context.
+        const std::string &ctxName = i == 3 ? useName : (i == 4 ? attackName : std::string());
+        if (i == 2 || ((i == 3 || i == 4) && ctxName.empty()))
+            label.clear();
+        if (hit && row.names[i] != ctxName)
+            hit = false;
+        row.names[i] = ctxName;
+#endif
         if (hit && label != row.labels[i])
             hit = false;
         const ControlIcon icon = controlIconTexture(mc, label);
@@ -160,7 +351,10 @@ void rebuildRow(const GameSettings &settings, FontRenderer *font, PromptRow &row
 {
     for (int_t i = 0; i < PROMPT_COUNT; ++i)
     {
-        row.texts[i] = row.labels[i].empty() ? "" : (row.icons[i].texture >= 0 ? actionName(actionAt(i)) : prompt(settings, actionAt(i)));
+        const std::string shownName = row.names[i].empty() ? actionName(actionAt(i)) : row.names[i];
+        row.texts[i] = row.labels[i].empty() ? ""
+            : (row.icons[i].texture >= 0 ? shownName
+               : legacyFormatControlPrompt(legacyControlPromptLabel(settings, actionAt(i)), shownName));
         row.x[i] = 0;
     }
 
@@ -184,7 +378,8 @@ void rebuildRow(const GameSettings &settings, FontRenderer *font, PromptRow &row
         return;
 
     int_t textWidth = contentWidth(font, row.texts, PROMPT_COUNT);
-    for (int_t i = 0; i < PROMPT_COUNT; ++i) if (!row.texts[i].empty() && row.icons[i].texture >= 0) textWidth += 15;
+    for (int_t i = 0; i < PROMPT_COUNT; ++i)
+        if (!row.texts[i].empty() && row.icons[i].texture >= 0) textWidth += CONTROL_ICON_ADVANCE;
     const int_t leftMargin = std::max<int_t>(LEGACY_HINT_MARGIN, safe.left);
     const int_t rightMargin = std::max<int_t>(LEGACY_HINT_MARGIN, safe.right);
     const int_t availableWidth = std::max<int_t>(0, screenWidth - leftMargin - rightMargin);
@@ -193,13 +388,18 @@ void rebuildRow(const GameSettings &settings, FontRenderer *font, PromptRow &row
         gap = std::max<int_t>(1, (availableWidth - textWidth) / (visible - 1));
 
     const int_t rowWidth = textWidth + gap * std::max<int_t>(0, visible - 1);
-    int_t x = std::max<int_t>(leftMargin, leftMargin + (availableWidth - rowWidth) / 2);
+    // PS2/Wii anchor the row to the bottom-left like Legacy Console/Wii
+    // Reborn; the other platforms keep the centred row. The safe-area margin
+    // still wins so the row never leaves the visible region.
+    int_t x = CONTROL_ICON_LEFT_ALIGN >= 0
+        ? std::max<int_t>(leftMargin, CONTROL_ICON_LEFT_ALIGN)
+        : std::max<int_t>(leftMargin, leftMargin + (availableWidth - rowWidth) / 2);
     for (int_t i = 0; i < PROMPT_COUNT; ++i)
     {
         if (row.texts[i].empty())
             continue;
         row.x[i] = x;
-        x += font->getStringWidth(row.texts[i]) + gap + (row.icons[i].texture >= 0 ? 15 : 0);
+        x += font->getStringWidth(row.texts[i]) + gap + (row.icons[i].texture >= 0 ? CONTROL_ICON_ADVANCE : 0);
     }
 }
 
@@ -209,7 +409,8 @@ void emitRow(FontRenderer *font, const PromptRow &row)
     {
         if (row.texts[i].empty())
             continue;
-        font->drawStringWithShadow(row.texts[i], row.x[i] + (row.icons[i].texture >= 0 ? 15 : 0), row.y, 0xffffff);
+        font->drawStringWithShadow(row.texts[i],
+            row.x[i] + (row.icons[i].texture >= 0 ? CONTROL_ICON_ADVANCE : 0), row.y, 0xf0f0f0);
     }
 }
 
@@ -282,6 +483,13 @@ void LegacyControlTooltipHud::render(Minecraft *mc, int_t screenWidth, int_t scr
 #endif
     }
 
+    renderDisable(RenderCapability::DepthTest);
+    renderDepthMask(false);
+    renderEnable(RenderCapability::Texture2D);
+    renderEnable(RenderCapability::Blend);
+    renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+    renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
     ControlIcon icons[PROMPT_COUNT];
     int_t iconX[PROMPT_COUNT];
     int_t iconCount = 0;
@@ -292,6 +500,14 @@ void LegacyControlTooltipHud::render(Minecraft *mc, int_t screenWidth, int_t scr
         iconX[iconCount] = s_row.x[i];
         ++iconCount;
     }
-    drawControlIcons(mc, icons, iconX, iconCount, s_row.y - 2);
+
+    // Shrink icons and text together about the row's anchor so the Wii/LCE
+    // hint row keeps its bottom-left position on 4:3 and 16:9.
+    beginControlHintScale(
+        CONTROL_ICON_LEFT_ALIGN >= 0 ? static_cast<float_t>(CONTROL_ICON_LEFT_ALIGN)
+                                     : static_cast<float_t>(screenWidth) * 0.5f,
+        static_cast<float_t>(s_row.y) + 4.0f);
+    drawControlIcons(mc, icons, iconX, iconCount, s_row.y - CONTROL_ICON_Y_OFFSET);
     drawRow(font, s_row);
+    endControlHintScale();
 }

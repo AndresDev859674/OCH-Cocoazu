@@ -202,7 +202,10 @@ void GuiInventory::initGui()
 		return;
 	}
 
-	legacyLayout = isLegacyUi();
+	// The console-style inventory (no 2x2 grid) only applies when one of the
+	// console crafting UIs is active. With Legacy Crafting off the classic
+	// grid stays, so Legacy UI alone never removes crafting from the player.
+	legacyLayout = isLegacyUi() && (mc->gameSettings->legacyCrafting || mc->gameSettings->xboxStyleCrafting);
 	xSize = LEGACY_PANEL_W;
 	ySize = legacyLayout ? LEGACY_PANEL_H : 166;
 
