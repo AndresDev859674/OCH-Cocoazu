@@ -57,7 +57,12 @@ else
   # added afterwards.
   subdir('external/SDL_net')
 
-  gl_dep = dependency('gl')
+  # macOS ships OpenGL as a framework and has no gl.pc.
+  if host_machine.system() == 'darwin'
+    gl_dep = dependency('appleframeworks', modules: 'OpenGL')
+  else
+    gl_dep = dependency('gl')
+  endif
   threads_dep = dependency('threads')
 
   sel = run_command(py, files('scripts/meson/select_sources.py'),
@@ -110,6 +115,13 @@ else
                  '-DOPTICRAFT_DISCORD_CLIENT_ID="' + get_option('opticraft_discord_client_id') + '"']
   if buildtype in ['debugoptimized', 'release', 'minsize']
     common_args += '-DNDEBUG'
+  endif
+  # Architecture tuning for the game target only. Kept out of the setup-time
+  # environment so Meson's compiler checks still execute on the host CPU.
+  if get_option('pc_arch_flags') != ''
+    foreach archFlag : get_option('pc_arch_flags').split()
+      common_args += archFlag
+    endforeach
   endif
 
   if get_option('pc_legacy_build')

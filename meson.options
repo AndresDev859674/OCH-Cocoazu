@@ -27,6 +27,8 @@ option('pc_legacy_build', type: 'boolean', value: false,
        description: 'Enable the 32-bit low-end PC renderer/profile (requires a 32-bit toolchain)')
 option('opticraft_native17', type: 'boolean', value: true,
        description: 'Speak the 1.7.10 protocol natively instead of through the 1.7 adapter')
+option('pc_arch_flags', type: 'string', value: '',
+       description: 'Extra desktop architecture flags (e.g. -march=armv9-a), applied to the game target only so Meson compiler checks still run on the host CPU')
 
 # --- PlayStation 2 -----------------------------------------------------------
 option('ps2_ntsc_mode', type: 'boolean', value: true,
