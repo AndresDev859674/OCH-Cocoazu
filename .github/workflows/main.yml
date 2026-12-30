@@ -94,34 +94,42 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Enable armhf multiarch
-        run: |
-          sudo dpkg --add-architecture armhf
-          # Restrict the native deb822 sources to amd64, otherwise apt tries
-          # to fetch armhf indexes from archive.ubuntu.com (which has none).
-          for f in /etc/apt/sources.list.d/*.sources; do
-            [ -e "$f" ] || continue
-            grep -q '^Architectures:' "$f" || sudo sed -i '/^Types:/a Architectures: amd64' "$f"
-          done
-          # Match the host release so armhf packages resolve against the same
-          # version as their amd64 counterparts.
-          . /etc/os-release
-          echo "deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports ${VERSION_CODENAME} main universe" \
-            | sudo tee /etc/apt/sources.list.d/armhf.list
-
-      - name: Install build dependencies
+      - name: Install cross toolchain, QEMU and debootstrap
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            clang meson ninja-build pkg-config \
+            meson ninja-build pkg-config \
             gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
-            libgl1-mesa-dev:armhf libx11-dev:armhf libxext-dev:armhf \
-            libxrandr-dev:armhf libxi-dev:armhf libxkbcommon-dev:armhf \
-            libasound2-dev:armhf libpulse-dev:armhf \
-            libwayland-dev:armhf wayland-protocols
+            qemu-user-static debootstrap binfmt-support
 
-      - name: Write cross file
+      - name: Create armhf sysroot
+        # Registering armhf as a second architecture on top of the host install
+        # fails: archive.ubuntu.com and ports.ubuntu.com carry different
+        # revisions of the same packages (libasound2-data, libpulse0, ...), and
+        # apt refuses the mix. The 32-bit ARM headers and libraries therefore
+        # live in their own root; only the package installation runs under
+        # QEMU, the game itself is cross-compiled at full speed.
         run: |
+          . /etc/os-release
+          sudo debootstrap --arch=armhf --foreign --variant=minbase \
+            "$VERSION_CODENAME" /opt/armhf http://ports.ubuntu.com/ubuntu-ports
+          sudo cp /usr/bin/qemu-arm-static /opt/armhf/usr/bin/
+          sudo chroot /opt/armhf /debootstrap/debootstrap --second-stage
+          sudo chroot /opt/armhf apt-get update
+          sudo chroot /opt/armhf apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
+            libxkbcommon-dev libasound2-dev libpulse-dev \
+            libwayland-dev wayland-protocols
+
+      - name: Write pkg-config wrapper and cross file
+        run: |
+          cat > /tmp/armhf-pkg-config <<'EOF'
+          #!/bin/sh
+          export PKG_CONFIG_SYSROOT_DIR=/opt/armhf
+          export PKG_CONFIG_LIBDIR=/opt/armhf/usr/lib/arm-linux-gnueabihf/pkgconfig:/opt/armhf/usr/lib/pkgconfig:/opt/armhf/usr/share/pkgconfig
+          exec pkg-config "$@"
+          EOF
+          chmod +x /tmp/armhf-pkg-config
           cat > armv7-linux.ini <<'EOF'
           [binaries]
           c = 'arm-linux-gnueabihf-gcc'
@@ -136,12 +144,6 @@ jobs:
           cpu = 'armv7'
           endian = 'little'
           EOF
-          cat > /tmp/armhf-pkg-config <<'EOF'
-          #!/bin/sh
-          export PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig
-          exec pkg-config "$@"
-          EOF
-          chmod +x /tmp/armhf-pkg-config
 
       - name: Configure
         run: |
@@ -159,6 +161,41 @@ jobs:
           path: bin/Release
           if-no-files-found: error
 
+  # ── Linux x86 (32-bit) ────────────────────────────────────────────────────
+  linux-x86:
+    name: Linux x86 (32-bit)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build in an i386 container
+        # The i386 container gives a native 32-bit userland, so the GL/X11/
+        # ALSA development packages are the 32-bit ones; no multilib juggling.
+        # The host kernel runs i386 binaries directly.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work i386/debian:trixie bash -c '
+            set -e
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              build-essential meson ninja-build pkg-config python3 \
+              libgl1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxi-dev \
+              libxkbcommon-dev libasound2-dev libpulse-dev \
+              libwayland-dev wayland-protocols
+            meson setup build32 --buildtype=release -Dplatform=pc -Dmc_log_level=0 \
+              -Dc_args="-msse2 -mfpmath=sse" -Dcpp_args="-msse2 -mfpmath=sse"
+            meson compile -C build32
+          '
+          sudo chown -R "$(id -u):$(id -g)" bin build32
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: opticraft-linux-x86
+          path: bin/Release
+          if-no-files-found: error
+
   # ── Windows ───────────────────────────────────────────────────────────────
   windows:
     name: Windows ${{ matrix.name }}
@@ -168,12 +205,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: current (MinGW-w64)
+          - name: x64 current
+            msystem: MINGW64
+            toolchain: mingw-w64-x86_64
+            triple: x86_64-w64-mingw32
             artifact: windows-x64
             winver: ""
-          - name: Vista/7 target (MinGW-w64)
+          - name: x64 Vista/7 target
+            msystem: MINGW64
+            toolchain: mingw-w64-x86_64
+            triple: x86_64-w64-mingw32
             artifact: windows-x64-vista7
             # Vista is the baseline; 0x0601 would target 7 only.
+            winver: "-D_WIN32_WINNT=0x0600 -DWINVER=0x0600"
+          - name: x86 current
+            msystem: MINGW32
+            toolchain: mingw-w64-i686
+            triple: i686-w64-mingw32
+            artifact: windows-x86
+            winver: ""
+          - name: x86 Vista/7 target
+            msystem: MINGW32
+            toolchain: mingw-w64-i686
+            triple: i686-w64-mingw32
+            artifact: windows-x86-vista7
             winver: "-D_WIN32_WINNT=0x0600 -DWINVER=0x0600"
     steps:
       - name: Checkout
@@ -182,40 +237,92 @@ jobs:
       - name: Set up MSYS2
         uses: msys2/setup-msys2@v2
         with:
-          # MINGW64 is the msvcrt environment. Never use UCRT64 (or CLANG64):
-          # the Universal CRT does not exist on Windows Vista/7.
-          msystem: MINGW64
+          # MINGW32/MINGW64 are the msvcrt environments. Never use UCRT64
+          # (or CLANG64): the Universal CRT does not exist on Windows Vista/7.
+          msystem: ${{ matrix.msystem }}
           update: false
           install: >-
-            meson
-            ninja
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
+            ${{ matrix.toolchain }}-gcc
+            ${{ matrix.toolchain }}-ninja
+            ${{ matrix.toolchain }}-pkgconf
+            ${{ matrix.toolchain }}-python
+            ${{ matrix.toolchain }}-python-pip
 
       - name: Verify msvcrt toolchain (no UCRT)
         shell: msys2 {0}
         run: |
           # Vista/7 compatibility requires the msvcrt runtime. Fail loudly if
           # the environment ever resolves to a UCRT-based compiler.
-          if x86_64-w64-mingw32-gcc -dM -E - </dev/null | grep -q '^#define _UCRT'; then
-            echo "::error::UCRT toolchain detected; Windows builds must use the MINGW64 (msvcrt) environment"
+          if ${{ matrix.triple }}-gcc -dM -E - </dev/null | grep -q '^#define _UCRT'; then
+            echo "::error::UCRT toolchain detected; Windows builds must use an msvcrt (MINGW32/MINGW64) environment"
             exit 1
           fi
+
+      - name: Install Meson
+        shell: msys2 {0}
+        # Meson must run on the MinGW Python, not the MSYS one, or it refuses
+        # to drive a MinGW compiler ("msys/python ... but you are in a MinGW
+        # environment").
+        run: python -m pip install --no-warn-script-location meson
 
       - name: Configure
         shell: msys2 {0}
         run: |
           CFLAGS="${{ matrix.winver }}" CXXFLAGS="${{ matrix.winver }}" \
-            meson setup build $MESON_ARGS
+            python -m mesonbuild.mesonmain setup build $MESON_ARGS
 
       - name: Build
         shell: msys2 {0}
-        run: meson compile -C build
+        run: python -m mesonbuild.mesonmain compile -C build
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: opticraft-${{ matrix.artifact }}
+          path: bin/Release
+          if-no-files-found: error
+
+  windows-arm64:
+    name: Windows ARM64
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          # CLANGARM64 is the native ARM64 environment. Windows on ARM starts
+          # at Windows 10, so the msvcrt/UCRT rule of the x86 jobs does not
+          # apply here.
+          msystem: CLANGARM64
+          update: false
+          install: >-
+            mingw-w64-clang-aarch64-clang
+            mingw-w64-clang-aarch64-ninja
+            mingw-w64-clang-aarch64-pkgconf
+            mingw-w64-clang-aarch64-python
+            mingw-w64-clang-aarch64-python-pip
+
+      - name: Install Meson
+        shell: msys2 {0}
+        run: python -m pip install --no-warn-script-location meson
+
+      - name: Configure
+        shell: msys2 {0}
+        run: |
+          CC=clang CXX=clang++ \
+            python -m mesonbuild.mesonmain setup build $MESON_ARGS
+
+      - name: Build
+        shell: msys2 {0}
+        run: python -m mesonbuild.mesonmain compile -C build
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: opticraft-windows-arm64
           path: bin/Release
           if-no-files-found: error
 
@@ -228,24 +335,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macos-13 is the Intel image; newer Intel images are labelled
-          # macos-<version>-intel. Update the label when GitHub retires it.
-          - name: x86_64 (Intel)
-            runs-on: macos-13
-            artifact: macos-x86_64
+          # macos-26 is the arm64 image; macos-26-intel is the x86_64 one.
           - name: arm64 (Apple Silicon)
-            runs-on: macos-14
+            runs-on: macos-26
             artifact: macos-arm64
+            minver: "11.0"
+          - name: x86_64 (Intel)
+            runs-on: macos-26-intel
+            artifact: macos-x64
+            minver: "10.15"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install build dependencies
         run: |
-          brew install meson ninja pkg-config mesa
+          brew install meson ninja
 
       - name: Configure
-        run: meson setup build $MESON_ARGS
+        run: |
+          # No GL/X11 packages: the Xcode SDK ships the Cocoa and OpenGL
+          # frameworks SDL2/glad use. The deployment target keeps the binary
+          # from inheriting the runner's SDK as its minimum OS.
+          DEPLOY="-mmacosx-version-min=${{ matrix.minver }}"
+          meson setup build $MESON_ARGS \
+            -Dc_args="$DEPLOY" \
+            -Dcpp_args="$DEPLOY" \
+            -Dc_link_args="$DEPLOY" \
+            -Dcpp_link_args="$DEPLOY"
 
       - name: Build
         run: meson compile -C build
@@ -271,7 +388,7 @@ jobs:
       - uses: vmactions/freebsd-vm@v1
         with:
           prepare: |
-            pkg install -y meson ninja python3 pkgconf \
+            pkg install -y meson ninja python3 pkgconf git \
               mesa-libs libglvnd libX11 libXext libXrandr libXi libxkbfile \
               alsa-lib pulseaudio
           run: |
@@ -292,7 +409,7 @@ jobs:
       - uses: vmactions/openbsd-vm@v1
         with:
           prepare: |
-            pkg_add meson ninja python3 pkgconf xkbcommon mesa pulseaudio
+            pkg_add meson ninja python3 pkgconf git xkbcommon mesa pulseaudio
           run: |
             meson setup build --buildtype=release -Dplatform=pc -Dmc_log_level=0
             meson compile -C build
@@ -311,7 +428,7 @@ jobs:
       - uses: vmactions/netbsd-vm@v1
         with:
           prepare: |
-            pkgin -y install meson ninja-build python3 pkgconf \
+            pkgin -y install meson ninja-build python3 pkgconf git \
               mesa libX11 libXext libXrandr libXi xkbfile \
               alsa-lib pulseaudio
           run: |
@@ -332,7 +449,7 @@ jobs:
       - uses: vmactions/dragonflybsd-vm@v1
         with:
           prepare: |
-            pkg install -y meson ninja python3 pkgconf \
+            pkg install -y meson ninja python3 pkgconf git \
               mesa-libs libX11 libXext libXrandr libXi libxkbfile \
               alsa-lib pulseaudio
           run: |
