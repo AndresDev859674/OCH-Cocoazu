@@ -49,6 +49,9 @@
 #include "platform/RenderAPI.h"
 #if PLATFORM_PC
 #include "pc/DiscordRichPresence.h"
+#include "pc/cuda/PcCudaAccelerator.h"
+#include "pc/cuda/PcMultiGpuDetector.h"
+#include "pc/opencl/PcOpenClAccelerator.h"
 #endif
 #if PLATFORM_CLIENT_PAID_CHECK
 #include <thread>
@@ -950,6 +953,10 @@ void Minecraft::shutdownMinecraftApplet()
 
 #if PLATFORM_PC
         DiscordRichPresence::shutdown();
+        // Destroy CUDA contexts / unload the driver before the OpenCL teardown.
+        PcCudaAccelerator::shutdown();
+        PcMultiGpuDetector::shutdown();
+        PcOpenClAccelerator::shutdown();
 #endif
 
         try { changeWorld1(nullptr); } catch (...) {}
@@ -1039,6 +1046,11 @@ void Minecraft::run()
                 const long_t clientFrameStartNs = System::nanoTime();
                 long_t clientRenderNs = 0;
                 ClientProfiler::frameBegin();
+#if PLATFORM_PC
+                PcCudaAccelerator::beginFrame();
+                static int_t multiGpuFrameNumber = 0;
+                PcMultiGpuDetector::beginFrame(multiGpuFrameNumber++);
+#endif
                 PlatformStreamingFrameBudget::beginFrame();
                 AxisAlignedBB::clearBoundingBoxPool();
                 Vec3D::initialize();
@@ -1134,6 +1146,10 @@ void Minecraft::run()
                     System::nanoTime() - clientFrameStartNs,
                     l2, clientRenderNs, clientTicksThisFrame,
                     WorldRenderer::chunksUpdated, theWorld, renderGlobal);
+
+#if PLATFORM_PC
+                PcMultiGpuDetector::endFrame();
+#endif
 
                 if (!lwjgl::Display::isActive())
                 {

@@ -10,6 +10,7 @@
 #include "core/Minecraft.h"
 #include "ScaledResolution.h"
 #include "StringTranslate.h"
+#include "platform/PlatformConfig.h"
 
 GuiGeneralVideoSettings::GuiGeneralVideoSettings(GuiScreen *parent, GameSettings *gameSettings)
 	: parentScreen(parent)
@@ -33,7 +34,11 @@ void GuiGeneralVideoSettings::initGui()
 		EnumOptions::FOG_FANCY,
 		EnumOptions::FOG_START,
 		EnumOptions::BRIGHTNESS,
-		EnumOptions::HUD_SAFE_AREA
+		EnumOptions::HUD_SAFE_AREA,
+#if PLATFORM_PC
+		EnumOptions::FOCUS_ON,
+		EnumOptions::MULTI_GPU,
+#endif
 	};
 
 	int_t optionIndex = 0;

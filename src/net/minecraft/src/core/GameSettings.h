@@ -259,6 +259,10 @@ public:
 	bool ofOpaqueIce;
 	bool ofPocketOptimizations;
 	bool ofDiscordRichPresence;
+	// PC only: Focus On scheduling mode (0=Full CPU, 1=GPU, 2=Full GPU) and
+	// the multi-GPU detector toggle. Written and read only on PLATFORM_PC.
+	int_t focusOn;
+	int_t multiGpu;
 	bool ofSwampColors;
 	bool ofSmoothBiomes;
 	bool ofRandomMobs;

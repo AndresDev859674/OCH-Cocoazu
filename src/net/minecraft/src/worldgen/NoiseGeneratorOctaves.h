@@ -1,11 +1,17 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <vector>
 
 #include "NoiseBuffer.h"
 #include "NoiseGenerator.h"
 #include "java/Type.h"
+#include "platform/PlatformTuning.h"
+
+#if PLATFORM_OPENCL_TERRAIN_NOISE
+#include "pc/opencl/PcOpenClNoise.h"
+#endif
 
 class NoiseGeneratorPerlin;
 class Random;
@@ -52,6 +58,16 @@ public:
 #endif
 
 private:
+#if PLATFORM_OPENCL_TERRAIN_NOISE
+    // Built once in the constructor; permutations never change afterwards, so
+    // concurrent workers sharing this generator only read them.
+    bool computeOpenClNoise(TerrainNoiseBuffer &noise, double x, double y, double z,
+                            int_t sizeX, int_t sizeY, int_t sizeZ,
+                            double scaleX, double scaleY, double scaleZ);
+    std::vector<std::int32_t> openClPermutations;
+    std::uint64_t openClPermutationHash = 0;
+#endif
+
     std::vector<std::unique_ptr<NoiseGeneratorPerlin>> generatorCollection;
     int_t octaves;
     int_t firstOctave;

@@ -473,6 +473,13 @@
 #  define PLATFORM_LIGHTING_QUEUE_HARD_CAP               (PLATFORM_XBOX ? 16384 : 1000000)
 #  define PLATFORM_FAST_LIGHTING_CHUNK_ACCESS              (PLATFORM_PC_LEGACY ? PC_LEGACY_FAST_LIGHTING_CHUNK_ACCESS : 0)
 #  define PLATFORM_FLOAT_TERRAIN_NOISE                    (PLATFORM_CONSOLE_LOW || (PLATFORM_PC_LEGACY ? PC_LEGACY_FLOAT_TERRAIN_NOISE : 0))
+// Optional OpenCL acceleration of the double-precision octave terrain noise.
+// Desktop only, and only where the vanilla double density field is used: the
+// console profiles run float noise or their own heightmap generator. The
+// runtime degrades to the CPU path when the ICD, a GPU or fp64 is missing.
+#  ifndef PLATFORM_OPENCL_TERRAIN_NOISE
+#    define PLATFORM_OPENCL_TERRAIN_NOISE              (PLATFORM_PC && !PLATFORM_USE_HEIGHTMAP_TERRAIN && !PLATFORM_FLOAT_TERRAIN_NOISE)
+#  endif
 #  define PLATFORM_FLOAT_BIOME_NOISE                   (PLATFORM_PC_LEGACY ? PC_LEGACY_FLOAT_BIOME_NOISE : 0)
 #  define PLATFORM_FAST_BIOME_SOURCE                   0
 #  define PLATFORM_FLOAT_ORE_VEINS                     (PLATFORM_PC_LEGACY ? PC_LEGACY_FLOAT_ORE_VEINS : 0)

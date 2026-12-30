@@ -37,6 +37,8 @@ public:
 	perlin_real_t yCoord;
 	perlin_real_t zCoord;
 
+	const std::array<int_t, 512> &getPermutations() const { return permutations; }
+
 private:
 	std::array<int_t, 512> permutations;
 };

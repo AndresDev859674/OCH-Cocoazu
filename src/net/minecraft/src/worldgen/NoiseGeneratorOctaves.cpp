@@ -8,6 +8,10 @@
 #include "NoiseGeneratorPerlin.h"
 #include "java/Random.h"
 
+#if PLATFORM_OPENCL_TERRAIN_NOISE
+#include "pc/opencl/PcOpenClAccelerator.h"
+#endif
+
 NoiseGeneratorOctaves::NoiseGeneratorOctaves(Random &random, int_t octaveCount, int_t skipFineOctaves)
     : octaves(octaveCount)
     , firstOctave(std::max<int_t>(0, std::min(skipFineOctaves, octaveCount)))
@@ -22,6 +26,32 @@ NoiseGeneratorOctaves::NoiseGeneratorOctaves(Random &random, int_t octaveCount, 
     // sampling loops below never reach them, so drop their permutation tables.
     for (int_t i = 0; i < firstOctave; ++i)
         generatorCollection[static_cast<std::size_t>(i)].reset();
+
+#if PLATFORM_OPENCL_TERRAIN_NOISE
+    openClPermutations.assign(static_cast<std::size_t>(octaves) * 512, 0);
+    std::uint64_t hash = 0xcbf29ce484222325ULL;
+    for (int_t octave = 0; octave < octaves; ++octave)
+    {
+        std::int32_t *destination = openClPermutations.data() + static_cast<std::size_t>(octave) * 512;
+        NoiseGeneratorPerlin *generator = generatorCollection[static_cast<std::size_t>(octave)].get();
+        if (generator != nullptr)
+        {
+            const std::array<int_t, 512> &source = generator->getPermutations();
+            for (std::size_t index = 0; index < 512; ++index)
+            {
+                destination[index] = static_cast<std::int32_t>(source[index]);
+                hash ^= static_cast<std::uint64_t>(static_cast<std::uint32_t>(destination[index]));
+                hash *= 0x100000001b3ULL;
+            }
+        }
+        else
+        {
+            for (std::size_t index = 0; index < 512; ++index)
+                hash *= 0x100000001b3ULL;
+        }
+    }
+    openClPermutationHash = hash;
+#endif
 }
 
 static inline double skippedOctaveAmplitude(int_t firstOctave)
@@ -52,6 +82,10 @@ TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctaves(
     const std::size_t requiredSize = checkedNoiseVolumeSize(sizeX, sizeY, sizeZ);
     noise.resize(requiredSize);
     std::fill(noise.begin(), noise.end(), static_cast<terrain_noise_real_t>(0));
+#if PLATFORM_OPENCL_TERRAIN_NOISE
+    if (computeOpenClNoise(noise, x, y, z, sizeX, sizeY, sizeZ, scaleX, scaleY, scaleZ))
+        return noise;
+#endif
     double amplitude = skippedOctaveAmplitude(firstOctave);
     for (int_t i = firstOctave; i < octaves; ++i)
     {
@@ -248,5 +282,67 @@ TerrainNoiseBuffer &NoiseGeneratorOctaves::getBiomeGenForCoordsFloat(
                                      static_cast<terrain_coord_real_t>(z),
                                      sizeX, 1, sizeZ,
                                      scaleX, static_cast<terrain_coord_real_t>(1.0f), scaleZ);
+}
+#endif
+
+#if PLATFORM_OPENCL_TERRAIN_NOISE
+bool NoiseGeneratorOctaves::computeOpenClNoise(TerrainNoiseBuffer &noise,
+                                               double x, double y, double z,
+                                               int_t sizeX, int_t sizeY, int_t sizeZ,
+                                               double scaleX, double scaleY, double scaleZ)
+{
+    if (!PcOpenClAccelerator::isNoiseAccelerationEnabled())
+        return false;
+    if (firstOctave >= octaves)
+        return false;
+
+    // Descriptors are caller-local so concurrent workers sharing this
+    // generator never alias each other's request data.
+    double amplitude = skippedOctaveAmplitude(firstOctave);
+    const int_t activeOctaves = octaves - firstOctave;
+    std::vector<PcOpenClNoiseOctave> openClOctaves(static_cast<std::size_t>(activeOctaves));
+    for (int_t octave = firstOctave; octave < octaves; ++octave)
+    {
+        // Same reduction as the CPU path: reduce the integer part first, then
+        // fold the 24-bit wrapped integer back into the fraction.
+        double octaveX = x * amplitude * scaleX;
+        const double octaveY = y * amplitude * scaleY;
+        double octaveZ = z * amplitude * scaleZ;
+        long_t wrappedX = MathHelper::floor_double_long(octaveX);
+        long_t wrappedZ = MathHelper::floor_double_long(octaveZ);
+        octaveX -= static_cast<double>(wrappedX);
+        octaveZ -= static_cast<double>(wrappedZ);
+        wrappedX %= 16777216LL;
+        wrappedZ %= 16777216LL;
+        octaveX += static_cast<double>(wrappedX);
+        octaveZ += static_cast<double>(wrappedZ);
+
+        const NoiseGeneratorPerlin &generator = *generatorCollection[static_cast<std::size_t>(octave)];
+        PcOpenClNoiseOctave &descriptor = openClOctaves[static_cast<std::size_t>(octave - firstOctave)];
+        descriptor.baseX = octaveX;
+        descriptor.baseY = octaveY;
+        descriptor.baseZ = octaveZ;
+        descriptor.offsetX = static_cast<double>(generator.xCoord);
+        descriptor.offsetY = static_cast<double>(generator.yCoord);
+        descriptor.offsetZ = static_cast<double>(generator.zCoord);
+        descriptor.stepX = scaleX * amplitude;
+        descriptor.stepY = scaleY * amplitude;
+        descriptor.stepZ = scaleZ * amplitude;
+        descriptor.inverseAmplitude = 1.0 / amplitude;
+        amplitude /= 2.0;
+    }
+
+    PcOpenClNoiseRequest request;
+    request.sizeX = sizeX;
+    request.sizeY = sizeY;
+    request.sizeZ = sizeZ;
+    request.firstOctave = firstOctave;
+    request.octaveCount = activeOctaves;
+    request.permutations = openClPermutations.data();
+    request.permutationOctaves = octaves;
+    request.permutationHash = openClPermutationHash;
+    request.octaves = openClOctaves.data();
+    request.output = noise.data();
+    return PcOpenClAccelerator::computeNoise(request);
 }
 #endif

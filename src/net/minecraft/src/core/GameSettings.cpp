@@ -4,6 +4,9 @@
 #include "gui/UiStrings.h"
 #if PLATFORM_PC
 #include "pc/DiscordRichPresence.h"
+#include "pc/PcFocusOn.h"
+#include "pc/cuda/PcCudaAccelerator.h"
+#include "pc/cuda/PcMultiGpuDetector.h"
 #endif
 #include "legacy/LegacyLook.h"
 #include "java/String.h"
@@ -251,6 +254,8 @@ void GameSettings::setDefaults()
     ofOpaqueIce = false;
     ofPocketOptimizations = false;
     ofDiscordRichPresence = false;
+    focusOn = 0;
+    multiGpu = 0;
     ofSwampColors = true;
     ofSmoothBiomes = true;
     ofRandomMobs = PLATFORM_OPTIFINE_RANDOM_MOBS != 0;
@@ -912,6 +917,24 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
     {
         setDiscordRichPresence(!ofDiscordRichPresence);
     }
+#if PLATFORM_PC
+    if (enumoptions == EnumOptions::FOCUS_ON)
+    {
+        int_t next = focusOn + 1;
+        if (next > 2)
+            next = 0;
+        focusOn = next;
+        PcFocusOn::setActiveFocusMode(focusOn);
+    }
+    if (enumoptions == EnumOptions::MULTI_GPU)
+    {
+        if (PcMultiGpuDetector::isAvailable())
+        {
+            multiGpu = multiGpu ? 0 : 1;
+            PcMultiGpuDetector::setEnabled(multiGpu != 0);
+        }
+    }
+#endif
     if (enumoptions == EnumOptions::SWAMP_COLORS)
     {
         ofSwampColors = !ofSwampColors;
@@ -1329,6 +1352,29 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (ofPocketOptimizations ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::DISCORD_RICH_PRESENCE)
         return s + (ofDiscordRichPresence ? uiText("ON") : uiText("OFF"));
+#if PLATFORM_PC
+    if (enumoptions == EnumOptions::FOCUS_ON)
+    {
+        switch (focusOn)
+        {
+            case 0: return s + uiText("Full CPU");
+            case 1: return s + uiText("GPU");
+            case 2: return s + uiText("Full GPU");
+            default: return s + uiText("Full CPU");
+        }
+    }
+    if (enumoptions == EnumOptions::MULTI_GPU)
+    {
+        if (!PcMultiGpuDetector::isAvailable())
+            return s + uiText("N/A");
+        if (multiGpu)
+        {
+            const char* modeName = PcMultiGpuDetector::getModeName(PcMultiGpuDetector::getDetectedMode());
+            return s + uiText("ON") + " (" + modeName + ")";
+        }
+        return s + uiText("OFF");
+    }
+#endif
     if (enumoptions == EnumOptions::SHOW_COORDINATES)
         return s + (showCoordinates ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::FULLBRIGHT)

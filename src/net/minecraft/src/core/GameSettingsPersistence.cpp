@@ -27,6 +27,12 @@
 #include "platform/PlatformTuning.h"
 #include "platform/PlatformUserSettings.h"
 #include "platform/Storage.h"
+#if PLATFORM_PC
+#include "pc/PcFocusOn.h"
+#include "pc/cuda/PcCudaAccelerator.h"
+#include "pc/cuda/PcMultiGpuDetector.h"
+#include "pc/opencl/PcOpenClAccelerator.h"
+#endif
 #if PLATFORM_PS2
 #include "ps2/tuning/Ps2CoreTuning.h"
 #endif
@@ -366,6 +372,10 @@ void GameSettings::loadOptions()
 					ofPocketOptimizations = value == "true";
 				if (key == "ofDiscordRichPresence")
 					setDiscordRichPresence(value == "true");
+				if (key == "focusOn")
+					focusOn = Config::limit(parseIntJava(value), 0, 2);
+				if (key == "multiGpu")
+					multiGpu = Config::limit(parseIntJava(value), 0, 1);
 				if (key == "ofSwampColors")
 					ofSwampColors = value == "true";
 				if (key == "ofSmoothBiomes")
@@ -442,6 +452,18 @@ void GameSettings::loadOptions()
 	KeyBinding::resetKeyBindingArrayAndHash();
 	syncKeyBindingsToPlatform();
 	syncControllerBindingsToPlatform();
+
+#if PLATFORM_PC
+	PcFocusOn::setActiveFocusMode(focusOn);
+	// CUDA acceleration is always enabled when an NVIDIA GPU is present,
+	// independent of the Focus On mode.
+	PcCudaAccelerator::ensureCudaEnabled();
+	PcMultiGpuDetector::initialize();
+	PcMultiGpuDetector::setEnabled(multiGpu != 0);
+	// Optional: the OpenCL terrain-noise kernels fall back to the CPU whenever
+	// the ICD, a GPU or fp64 support is missing.
+	PcOpenClAccelerator::initialize();
+#endif
 
 	// Minecraft::start creates Session before GameSettings. Apply the persisted
 	// offline name after options.txt has been read so the next handshake uses it.
@@ -525,7 +547,8 @@ void GameSettings::saveOptionsNow()
 		"ofProfiler", "ofBetterSnow", "ofOpaqueIce", "ofPocketOptimizations", "ofDiscordRichPresence", "ofSwampColors", "ofSmoothBiomes", "ofRandomMobs", "ofCustomColors", "ofConnectedTextures", "ofNaturalTextures",
 		"ofMipmapLevel", "ofMipmapLinear", "ofAaLevel", "ofAfLevel", "ofCustomFonts", "ofRenderDistanceFine",
 		"ofVoidParticles", "ofWaterParticles", "ofRainSplash", "ofPortalParticles",
-		"ofDrippingWaterLava", "ofAnimatedTerrain", "ofAnimatedItems", "ofAnimatedTextures"
+		"ofDrippingWaterLava", "ofAnimatedTerrain", "ofAnimatedItems", "ofAnimatedTextures",
+		"focusOn", "multiGpu"
 	};
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
 	knownKeys.insert("widescreen");
@@ -666,6 +689,8 @@ void GameSettings::saveOptionsNow()
 	printwriter << "ofOpaqueIce:" << (ofOpaqueIce ? "true" : "false") << "\n";
 	printwriter << "ofPocketOptimizations:" << (ofPocketOptimizations ? "true" : "false") << "\n";
 	printwriter << "ofDiscordRichPresence:" << (ofDiscordRichPresence ? "true" : "false") << "\n";
+	printwriter << "focusOn:" << focusOn << "\n";
+	printwriter << "multiGpu:" << multiGpu << "\n";
 	printwriter << "ofSwampColors:" << (ofSwampColors ? "true" : "false") << "\n";
 	printwriter << "ofSmoothBiomes:" << (ofSmoothBiomes ? "true" : "false") << "\n";
 	printwriter << "ofRandomMobs:" << (ofRandomMobs ? "true" : "false") << "\n";

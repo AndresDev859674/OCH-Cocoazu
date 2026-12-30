@@ -100,6 +100,9 @@ public:
 	static EnumOptions *VIGNETTE;
 	static EnumOptions *SHADERS;
 	static EnumOptions *DISCORD_RICH_PRESENCE;
+	// PC only: Focus On scheduling mode and the multi-GPU detector toggle.
+	static EnumOptions *FOCUS_ON;
+	static EnumOptions *MULTI_GPU;
 
 	static EnumOptions *getEnumOptions(int_t i);
 

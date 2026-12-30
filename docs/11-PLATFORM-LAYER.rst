@@ -103,6 +103,41 @@ Diagnostics and profiling
 ``WorldLoadTrace`` and ``NetCodeSection`` are shared helpers for world-load
 timing and network shutdown ordering.
 
+GPU compute accelerators (PC)
+-----------------------------
+
+PC builds can use two optional GPU compute backends. Both load their vendor
+library at runtime (``dlopen``/``LoadLibrary``), so the build has no CUDA or
+OpenCL SDK dependency and the game starts normally when no driver is present.
+
+- ``src/pc/cuda/PcCudaAccelerator`` - CUDA Driver API detection, one shared
+  context, device info, CUDA 6+ managed memory and per-thread
+  ``cuCtxSetCurrent``. It selects the device with the largest VRAM when
+  several are present. ``OPTICRAFT_CUDA=0`` disables it. As of this import it
+  submits no kernels: it is context/hardware scaffolding, and the header says
+  so.
+- ``src/pc/cuda/PcMultiGpuDetector`` - detects NVLink/peer access, multiple
+  NVIDIA GPUs, and AMD CrossFire through dynamically loaded NVML/ADL. It only
+  reports hardware; no rendering is split across GPUs.
+- ``src/pc/opencl/PcOpenClAccelerator`` (+ ``PcOpenClNoise.h``) - OpenCL ICD
+  loaded at runtime, GPU enumeration preferring fp64 devices, embedded noise
+  kernels, a permutation-table cache and batched dispatch. It self-tests
+  against a CPU reference at startup and benchmarks CPU vs GPU in auto mode.
+  ``OPTICRAFT_OPENCL=0`` disables it; ``OPTICRAFT_OPENCL_NOISE=0`` disables
+  only the noise kernels; ``OPTICRAFT_OPENCL_BENCH=1`` logs the benchmark and
+  ``OPTICRAFT_OPENCL_NOISE_VERIFY=1`` verifies every batch.
+
+``src/pc/PcFocusOn`` maps the "Focus On" setting (Full CPU / GPU / Full GPU)
+onto the chunk mesh scheduler budgets in ``PcLegacyMeshScheduler``.
+
+The OpenCL noise path is integrated in
+``worldgen/NoiseGeneratorOctaves``: the double-precision octave path submits a
+batch and, on the first real batch (or every batch in verify mode), compares
+the result with the CPU reference and disables acceleration on a mismatch.
+The overworld generator in this tree is the 1.7.10 ``Terrain1710`` path, which
+does not sample through ``NoiseGeneratorOctaves``; the Nether/End providers,
+the biome source and any other ``NoiseGeneratorOctaves`` user do.
+
 Tuning
 ------
 

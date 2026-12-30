@@ -12,6 +12,7 @@
 #include "net/minecraft/src/world/World.h"
 #include "net/minecraft/src/world/WorldRenderer.h"
 #include "pc/tuning/PcLegacyTuning.h"
+#include "pc/PcFocusOn.h"
 #include "platform/Log.h"
 #include "platform/PlatformCompat.h"
 #include "platform/PlatformTuning.h"
@@ -74,7 +75,7 @@ namespace
               spentStepUs(0),
               steps(0),
               maxSteps(std::max(1, std::min(
-                  PC_LEGACY_SCHEDULER_MAX_STEPS_PER_FRAME,
+                  PcFocusOn::getMaxStepsPerFrame(PcFocusOn::getActiveFocusMode()),
                   std::max(1, requestedUpdateLimit) * PC_LEGACY_SCHEDULER_STEPS_PER_UPDATE_UNIT)))
         {
         }
@@ -84,11 +85,13 @@ namespace
             if (steps >= maxSteps)
                 return true;
 
-            if (PLATFORM_CHUNK_BUILD_BUDGET_MS <= 0)
+            const int_t focusBudgetMs =
+                PcFocusOn::getChunkBuildBudgetMs(PcFocusOn::getActiveFocusMode());
+            if (focusBudgetMs <= 0)
                 return false;
 
             const std::uint64_t budgetUs =
-                static_cast<std::uint64_t>(PLATFORM_CHUNK_BUILD_BUDGET_MS) * 1000u;
+                static_cast<std::uint64_t>(focusBudgetMs) * 1000u;
             const std::uint64_t nowUs = PlatformCompat::getMonotonicMicros();
             std::uint64_t elapsedUs = spentStepUs;
             if (startUs != 0 && nowUs > startUs)
@@ -286,7 +289,7 @@ void pcLegacyRunMeshScheduler(
     };
 
     const std::size_t candidateCount = std::min<std::size_t>(
-        s_candidates.size(), static_cast<std::size_t>(PC_LEGACY_RENDERER_UPDATE_CANDIDATES_PER_FRAME));
+        s_candidates.size(), static_cast<std::size_t>(PcFocusOn::getCandidatesPerFrame(PcFocusOn::getActiveFocusMode())));
     if (candidateCount > 0)
     {
         std::partial_sort(

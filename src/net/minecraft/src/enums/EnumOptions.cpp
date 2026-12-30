@@ -53,6 +53,8 @@ EnumOptions *EnumOptions::DYNAMIC_FOV = new EnumOptions(82, "Dynamic FOV", false
 EnumOptions *EnumOptions::VIGNETTE = new EnumOptions(83, "Vignette", false, false);
 EnumOptions *EnumOptions::SHADERS = new EnumOptions(84, "Shaders", false, false);
 EnumOptions *EnumOptions::DISCORD_RICH_PRESENCE = new EnumOptions(85, "Discord Rich Presence", false, true);
+EnumOptions *EnumOptions::FOCUS_ON = new EnumOptions(86, "Focus On", false, false);
+EnumOptions *EnumOptions::MULTI_GPU = new EnumOptions(87, "Multi-GPU", false, false);
 
 // --- OptiFine ---
 // Ordinales secuenciales por orden de declaracion (ht::c() == ordinal()).
@@ -119,7 +121,8 @@ static EnumOptions *s_allOptions[] = {
 	EnumOptions::SPLITSCREEN_LAYOUT, EnumOptions::OPAQUE_ICE, EnumOptions::POCKET_OPTIMIZATIONS,
 	EnumOptions::HUD_SAFE_AREA, EnumOptions::SHOW_COORDINATES, EnumOptions::FULLBRIGHT,
 	EnumOptions::ANIMATED_CHARACTER, EnumOptions::FAST_RENDER, EnumOptions::DYNAMIC_FOV, EnumOptions::VIGNETTE,
-	EnumOptions::SHADERS, EnumOptions::DISCORD_RICH_PRESENCE
+	EnumOptions::SHADERS, EnumOptions::DISCORD_RICH_PRESENCE,
+	EnumOptions::FOCUS_ON, EnumOptions::MULTI_GPU
 };
 
 EnumOptions *EnumOptions::getEnumOptions(int_t i)
