@@ -1,0 +1,7 @@
+# CodeQL configuration for the repository.
+#
+# external/ holds vendored third-party sources (SDL2, zlib, mbedTLS, stb,
+# miniaudio, ...). They are not our code and are updated by importing upstream,
+# so their alerts are noise here.
+paths-ignore:
+  - external/**

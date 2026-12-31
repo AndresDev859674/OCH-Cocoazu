@@ -69,7 +69,9 @@ GenLayer::IntArray &Zoom::getInts(int_t x, int_t z, int_t w, int_t h)
 
     IntArray &out = cache(w, h);
     for (int_t j = 0; j < h; ++j)
-        std::memcpy(&out[j * w], &zoomed[(j + (z & 1)) * zw + (x & 1)], sizeof(int_t) * w);
+        std::memcpy(&out[static_cast<std::size_t>(j) * static_cast<std::size_t>(w)],
+                    &zoomed[static_cast<std::size_t>((j + (z & 1)) * zw + (x & 1))],
+                    sizeof(int_t) * static_cast<std::size_t>(w));
     return out;
 }
 
@@ -681,7 +683,9 @@ GenLayer::IntArray &VoronoiZoom::getInts(int_t x, int_t z, int_t w, int_t h)
 
     IntArray &out = cache(w, h);
     for (int_t j = 0; j < h; ++j)
-        std::memcpy(&out[j * w], &zoomed[(j + (z & 3)) * zw + (x & 3)], sizeof(int_t) * w);
+        std::memcpy(&out[static_cast<std::size_t>(j) * static_cast<std::size_t>(w)],
+                    &zoomed[static_cast<std::size_t>((j + (z & 3)) * zw + (x & 3))],
+                    sizeof(int_t) * static_cast<std::size_t>(w));
     return out;
 }
 
