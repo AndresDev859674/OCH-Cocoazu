@@ -9,6 +9,7 @@
 
 #include "external/SDLException.h"
 #include "pc/render/PcRenderBackend.h"
+#include "pc/render/software/PcSoftwareContext.h"
 #if defined(MC_WIN32)
 #include "pc/render/d3d9/PcD3D9Context.h"
 #endif
@@ -72,7 +73,17 @@ void setFullscreen(bool fullscreen)
 	else
 	{
 		int w, h;
-		SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
+		if (pcRenderBackendIsSoftware())
+		{
+			// The rasterizer's back buffer tracks the window drawable.
+			pcSoftwareRequestResize();
+			pcSoftwareApplyPendingResize();
+			pcSoftwareGetBackBufferSize(&w, &h);
+		}
+		else
+		{
+			SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
+		}
 		current_display_mode = DisplayMode(w, h);
 	}
 #if defined(MC_WIN32)
@@ -136,7 +147,16 @@ void processMessages()
 	if (!current_display_mode.isFullscreen())
 	{
 		int w, h;
-		SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
+		if (pcRenderBackendIsSoftware())
+		{
+			pcSoftwareRequestResize();
+			pcSoftwareApplyPendingResize();
+			pcSoftwareGetBackBufferSize(&w, &h);
+		}
+		else
+		{
+			SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
+		}
 		current_display_mode = DisplayMode(w, h);
 	}
 #if defined(MC_WIN32)
@@ -154,6 +174,11 @@ void swapBuffers()
 		return;
 	}
 #endif
+	if (pcRenderBackendIsSoftware())
+	{
+		pcSoftwarePresent();
+		return;
+	}
 	SDL_GL_SwapWindow(GLContext::detail::getWindow());
 }
 

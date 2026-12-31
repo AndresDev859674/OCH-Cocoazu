@@ -2,10 +2,13 @@
 #include "SDL.h"
 
 #include <cctype>
+#include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <string>
+
+#include "platform/Log.h"
 
 #include "client/Minecraft.h"
 #include "net/minecraft/src/core/GameResources.h"
@@ -99,22 +102,76 @@ std::string loadUsername()
 
 int main(int argc, char *argv[])
 {
+	PcRenderBackendType requestedBackend = loadRenderBackendPreference();
+	bool backendOverridden = false;
+	std::string parsedUsername;
+	std::string parsedAuth;
+
+	for (int i = 1; i < argc; ++i)
+	{
+		const char *rawArg = argv[i];
+		if (rawArg == nullptr || rawArg[0] == '\0')
+			continue;
+
+		const std::string arg = rawArg;
+		if (arg == "-gl" || arg == "--gl" || arg == "-opengl" || arg == "--opengl")
+		{
+			requestedBackend = PcRenderBackendType::OpenGL;
+			backendOverridden = true;
+		}
+		else if (arg == "-d3d9" || arg == "--d3d9" || arg == "-dx9" || arg == "--dx9" ||
+		         arg == "-directx9" || arg == "--directx9")
+		{
+			requestedBackend = PcRenderBackendType::Direct3D9;
+			backendOverridden = true;
+		}
+		else if (arg == "-sw" || arg == "--sw" || arg == "-software" || arg == "--software" ||
+		         arg == "-soft" || arg == "--soft")
+		{
+			requestedBackend = PcRenderBackendType::Software;
+			backendOverridden = true;
+		}
+		else if ((arg == "-u" || arg == "--username" || arg == "--user") && i + 1 < argc && argv[i + 1] != nullptr)
+		{
+			parsedUsername = argv[++i];
+		}
+		else if ((arg == "-a" || arg == "--auth" || arg == "--session") && i + 1 < argc && argv[i + 1] != nullptr)
+		{
+			parsedAuth = argv[++i];
+		}
+		else if (arg == "-h" || arg == "--help")
+		{
+			std::printf("OptiCraft Heritage (PC)\n");
+			std::printf("Usage: OptiCraft [options] [username] [auth-token]\n\n");
+			std::printf("Rendering Flags:\n");
+			std::printf("  -gl, --gl              Use OpenGL backend\n");
+			std::printf("  -d3d9, --d3d9          Use Direct3D 9 backend (Windows only)\n");
+			std::printf("  -sw, --software        Use Software renderer (CPU rasterizer)\n\n");
+			return 0;
+		}
+		else if (arg[0] != '-' || arg == "-")
+		{
+			if (parsedUsername.empty() && arg != "-")
+				parsedUsername = arg;
+			else if (parsedAuth.empty())
+				parsedAuth = arg;
+		}
+	}
+
 	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_TIMER | SDL_INIT_AUDIO) < 0)
 		throw SDLException();
-	pcRenderBackendSetRequested(loadRenderBackendPreference());
+	if (backendOverridden)
+		MC_LOG_INFO("pc", "Command-line render backend flag selected: %s\n",
+		            pcRenderBackendDisplayName(requestedBackend));
+	pcRenderBackendSetRequested(requestedBackend);
 	lwjgl::GLContext::setRequestedSamples(loadOptiFineAaLevel());
 	lwjgl::GLContext::instantiate();
 #if PLATFORM_PC_LEGACY
 	Tessellator::convertQuadsToTriangles = !pcRenderBackendIsDirect3D9();
 #endif
 
-	jstring username = loadUsername();
-	if (argc >= 2 && std::strlen(argv[1]) > 0)
-		username = argv[1];
-
-	jstring auth = "-";
-	if (argc >= 3 && std::strlen(argv[2]) > 1)
-		auth = argv[2];
+	jstring username = parsedUsername.empty() ? loadUsername() : parsedUsername;
+	jstring auth = parsedAuth.empty() ? "-" : parsedAuth;
 
 	Minecraft::start(&username, &auth);
 

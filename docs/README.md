@@ -37,8 +37,10 @@ is the entry point.
 | `09-MODS.rst` | `IMod`/`ModManager`, catalog, compiled registry, `.ochpack` |
 | `10-LEGACY-UI.rst` | Legacy console UI, Java UI, control prompts, input routing |
 | `11-PLATFORM-LAYER.rst` | Per-platform policies: storage, input, audio, memory |
+| `12-GAME_DATA.rst` | Runtime data layout, `assets.pak`, data generation and formats |
 | `ps2/` | PlayStation 2 port (see `ps2/README.md`) |
 | `wii/` | Nintendo Wii port (see `wii/README.md`) |
+| `xbox/` | Original Xbox port (see `xbox/README.md`) |
 
 ## Scope and accuracy
 

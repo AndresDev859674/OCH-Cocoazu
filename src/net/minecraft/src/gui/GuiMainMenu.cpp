@@ -60,6 +60,9 @@
 #include "java/System.h"
 #include "java/Random.h"
 #include "platform/RenderAPI.h"
+#if PLATFORM_PC
+#include "pc/render/PcRenderBackend.h"
+#endif
 #include "platform/PlatformTuning.h"
 #include "platform/ClientPlatformPolicy.h"
 #ifdef PS2_PLATFORM
@@ -734,6 +737,20 @@ void GuiMainMenu::rotateAndBlurSkybox(float_t, bool copyFramebuffer)
 
 void GuiMainMenu::renderSkybox(int_t mouseX, int_t mouseY, float_t partialTick)
 {
+#if PLATFORM_PC
+    if (pcRenderBackendIsSoftware())
+    {
+        // No framebuffer copy/blur on the software backend: draw the panorama
+        // straight at the display size.
+        renderViewport(0, 0, mc->displayWidth, mc->displayHeight);
+        const float_t aspect = mc->displayHeight > 0
+            ? static_cast<float_t>(mc->displayWidth) / static_cast<float_t>(mc->displayHeight)
+            : 1.0f;
+        drawPanorama(mouseX, mouseY, partialTick, aspect);
+        return;
+    }
+#endif
+
     bool canBlur = viewportTexture >= 0;
 
     if (canBlur)

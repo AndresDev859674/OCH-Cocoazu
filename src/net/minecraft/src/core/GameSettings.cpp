@@ -199,7 +199,7 @@ void GameSettings::setDefaults()
     selectedSkinP2 = "TennisSteve";
     legacyUI = legacyUiDefaultEnabled();
     legacyLook = legacyLookDefaultEnabled();
-    autoJump = true;
+    autoJump = false;
     legacyCrafting = PLATFORM_XBOX != 0;
     legacyCreative = true;
     xboxStyleCrafting = (PLATFORM_XBOX || PLATFORM_PS2) != 0;
@@ -768,15 +768,20 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
             ofPreloadedChunks = 0;
         reloadChunkRenderers();
     }
-#if PLATFORM_PC_LEGACY && defined(MC_WIN32)
+#if PLATFORM_PC
     if (enumoptions == EnumOptions::RENDER_BACKEND)
     {
-        renderBackend = renderBackend == static_cast<int_t>(PcRenderBackendType::Direct3D9)
-            ? static_cast<int_t>(PcRenderBackendType::OpenGL)
-            : static_cast<int_t>(PcRenderBackendType::Direct3D9);
-        pcRenderBackendSetRequested(renderBackend == static_cast<int_t>(PcRenderBackendType::Direct3D9)
-            ? PcRenderBackendType::Direct3D9
-            : PcRenderBackendType::OpenGL);
+        // Cycle OpenGL -> Direct3D9 (when the build supports it) -> Software.
+        PcRenderBackendType next = PcRenderBackendType::OpenGL;
+        const PcRenderBackendType current = pcRenderBackendGetRequested();
+        if (current == PcRenderBackendType::OpenGL)
+            next = pcRenderBackendIsSupported(PcRenderBackendType::Direct3D9)
+                ? PcRenderBackendType::Direct3D9
+                : PcRenderBackendType::Software;
+        else if (current == PcRenderBackendType::Direct3D9)
+            next = PcRenderBackendType::Software;
+        renderBackend = static_cast<int_t>(next);
+        pcRenderBackendSetRequested(next);
     }
 #endif
     if (enumoptions == EnumOptions::SMOOTH_FPS)
@@ -917,6 +922,10 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
     if (enumoptions == EnumOptions::DISCORD_RICH_PRESENCE)
     {
         setDiscordRichPresence(!ofDiscordRichPresence);
+    }
+    if (enumoptions == EnumOptions::AUTO_JUMP)
+    {
+        autoJump = !autoJump;
     }
 #if PLATFORM_PC
     if (enumoptions == EnumOptions::FOCUS_ON)
@@ -1202,12 +1211,10 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (ofLoadFar ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::PRELOADED_CHUNKS)
         return s + (ofPreloadedChunks == 0 ? std::string(uiText("OFF")) : std::to_string(ofPreloadedChunks));
-#if PLATFORM_PC_LEGACY && defined(MC_WIN32)
+#if PLATFORM_PC
     if (enumoptions == EnumOptions::RENDER_BACKEND)
     {
-        const PcRenderBackendType backend = renderBackend == static_cast<int_t>(PcRenderBackendType::Direct3D9)
-            ? PcRenderBackendType::Direct3D9
-            : PcRenderBackendType::OpenGL;
+        const PcRenderBackendType backend = pcRenderBackendGetRequested();
         std::string label = s + pcRenderBackendDisplayName(backend);
         if (backend != pcRenderBackendGetActive())
             label += " (restart)";
@@ -1353,6 +1360,12 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (ofPocketOptimizations ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::DISCORD_RICH_PRESENCE)
         return s + (ofDiscordRichPresence ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::AUTO_JUMP)
+        return s + (autoJump ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::AUTO_JUMP)
+    {
+        autoJump = !autoJump;
+    }
 #if PLATFORM_PC
     if (enumoptions == EnumOptions::FOCUS_ON)
     {

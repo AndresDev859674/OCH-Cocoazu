@@ -103,6 +103,7 @@ public:
 	// PC only: Focus On scheduling mode and the multi-GPU detector toggle.
 	static EnumOptions *FOCUS_ON;
 	static EnumOptions *MULTI_GPU;
+	static EnumOptions *AUTO_JUMP;
 
 	static EnumOptions *getEnumOptions(int_t i);
 

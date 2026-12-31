@@ -70,6 +70,7 @@ float xboxLightmapV();
 #include "legacy/LegacyHudLayout.h"
 #include "legacy/LegacyInterfaceSettings.h"
 #include "legacy/LegacyCraftingScreen.h"
+#include "pc/render/PcRenderBackend.h"
 #if PLATFORM_PC_LEGACY || defined(PS2_PLATFORM)
 #include "pc/render/PcLegacyHudCachePolicy.h"
 #endif
@@ -219,6 +220,12 @@ namespace
 
 	void finishOverlayGLState()
 	{
+#if PLATFORM_PC
+		// GUI draws assume the default unit; the world pass may have left the
+		// lightmap unit active. Only the software backend mirrors that state.
+		if (pcRenderBackendIsSoftware())
+			OpenGlHelper::setActiveTexture(OpenGlHelper::defaultTexUnit);
+#endif
 #if defined(PS2_PLATFORM)
 		ps2_draw_2d_flush_pending();
 #endif

@@ -8,6 +8,7 @@
 #include "external/SDLException.h"
 #include "platform/RenderAPI.h"
 #include "pc/render/PcRenderBackend.h"
+#include "pc/render/software/PcSoftwareContext.h"
 #if defined(MC_WIN32)
 #include "pc/render/d3d9/PcD3D9Context.h"
 #endif
@@ -226,6 +227,19 @@ public:
 
 		if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress)))
 			throw std::runtime_error("Failed to load glad");
+
+		// Software rasterizer: it renders into its own buffers and presents
+		// them through a textured quad on this GL context.
+		if (pcRenderBackendGetRequested() == PcRenderBackendType::Software)
+		{
+			if (pcSoftwareInitialize(window))
+				pcRenderBackendSetActive(PcRenderBackendType::Software);
+			else
+			{
+				pcSoftwareShutdown();
+				pcRenderBackendSetRequested(PcRenderBackendType::OpenGL);
+			}
+		}
 
 		SDL_GL_SetSwapInterval(0);
 

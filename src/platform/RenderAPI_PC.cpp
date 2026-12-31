@@ -13,9 +13,14 @@
 #define PC_RENDER_TRY_D3D9(name, callArgs)
 #endif
 
+#define PC_RENDER_TRY_SOFTWARE(name, callArgs) \
+    if (pcRenderBackendIsSoftware()) \
+        return PcSoftwareRenderBackend::name callArgs;
+
 #define PC_RENDER_DISPATCH(returnType, name, signature, callArgs) \
     returnType name signature \
     { \
+        PC_RENDER_TRY_SOFTWARE(name, callArgs) \
         PC_RENDER_TRY_D3D9(name, callArgs) \
         return PcOpenGlRenderBackend::name callArgs; \
     }

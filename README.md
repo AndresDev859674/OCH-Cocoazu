@@ -177,13 +177,13 @@ The XDK does not have to be installed; its installer expects Visual Studio .NET 
    - the XAPI, Direct3D 8, DirectSound and XNet libraries.
 3. Point `XBOX_XDK_ROOT` at that folder.
 
-Tested with: Windows 10 Pro 22H2, **Visual Studio 2022 Community 17.14** (MSVC 14.44, workload *Desktop development with C++* with the x86 build tools), **Windows SDK 10.0.26100**, Ninja 1.13, XDK 5849, extract-xiso 2.7.1, xemu 0.8.136 and a softmodded retail console (Meson + Python build scripts). The full list of versions and of the technologies used is in [docs/XBOX_PORT.md](docs/XBOX_PORT.md#tested-environment).
+Tested with: Windows 10 Pro 22H2, **Visual Studio 2022 Community 17.14** (MSVC 14.44, workload *Desktop development with C++* with the x86 build tools), **Windows SDK 10.0.26100**, Ninja 1.13, XDK 5849, extract-xiso 2.7.1, xemu 0.8.136 and a softmodded retail console (Meson + Python build scripts).
 
 Other requirements:
 
 - **Visual Studio 2022** with the C++ x86 tools and the Windows 10 SDK (for the static UCRT).
 - **[extract-xiso](https://github.com/XboxDev/extract-xiso)** to pack the ISO. Put it on `PATH` or in `XBOX_TOOLS`, or pass `-DXBOX_EXTRACT_XISO=...`.
-- **Game data** (`assets/`, `resources/`). It is not in the repository either. Copy it into `data/` at the repository root, which is ignored by git; the build stages it into the ISO automatically. A different location can be passed as `-DXBOX_DATA_DIR=...`. **Step by step for 1.2.5, 1.5.2, 1.6.4 and 1.7.10** (textures, sounds, languages, compiling and copying to the console): [docs/GAME_DATA.md](docs/GAME_DATA.md).
+- **Game data** (`assets/`, `resources/`). It is not in the repository either. Copy it into `data/` at the repository root, which is ignored by git; the build stages it into the ISO automatically. A different location can be passed as `-DXBOX_DATA_DIR=...`. **Step by step for 1.2.5, 1.5.2, 1.6.4 and 1.7.10** (textures, sounds, languages, compiling and copying to the console): [docs/12-GAME_DATA.rst](docs/12-GAME_DATA.rst).
 
 ```text
 set XBOX_XDK_ROOT=C:\path\to\xdk\5849\sdk\XDK\xbox

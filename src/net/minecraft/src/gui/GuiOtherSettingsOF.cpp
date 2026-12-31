@@ -45,9 +45,10 @@ void GuiOtherSettingsOF::initGui()
 {
     title = uiText("Other Settings");
 	std::vector<EnumOptions *> enumOptions;
-#if PLATFORM_PC_LEGACY && defined(MC_WIN32)
+#if PLATFORM_PC
 	enumOptions.push_back(EnumOptions::RENDER_BACKEND);
 #endif
+	enumOptions.push_back(EnumOptions::AUTO_JUMP);
 	enumOptions.push_back(EnumOptions::FAST_DEBUG_INFO);
 	enumOptions.push_back(EnumOptions::PROFILER);
 	enumOptions.push_back(EnumOptions::WEATHER);

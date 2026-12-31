@@ -3,6 +3,7 @@
 #include "net/minecraft/src/core/GameResources.h"
 #include "net/minecraft/src/core/GameSettings.h"
 #include "pc/CrashHandler.h"
+#include "pc/render/PcRenderBackend.h"
 #include "platform/PlatformConfig.h"
 
 #include <filesystem>
@@ -71,6 +72,9 @@ void releaseWorldEntryAssets(RenderEngine*)
 
 int panoramaSampleGrid()
 {
+    // The software rasterizer cannot afford the supersampled panorama.
+    if (pcRenderBackendIsSoftware())
+        return 1;
     return 8;
 }
 
