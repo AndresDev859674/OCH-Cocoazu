@@ -13,6 +13,7 @@ public:
     void updateScreen() override;
     void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick) override;
     void handleMouseInput() override;
+    void mouseClicked(int_t x, int_t y, int_t button) override;
 
 protected:
     bool usesSpecializedMenuNavigation() const override { return true; }
@@ -20,6 +21,14 @@ protected:
     void keyTyped(char_t c, int_t key) override;
 
 private:
+    // Legacy Console Edition "Play Game" tabs.
+    enum class PlayTab { Load = 0, Create = 1, Join = 2 };
+
+    void setTab(PlayTab newTab);
+    void cycleTab(int_t direction);
+    void tabRect(int_t index, int_t &x, int_t &y, int_t &w, int_t &h) const;
+    int_t tabAt(int_t mouseX, int_t mouseY) const;
+    void drawTabs();
     void rebuildButtons();
     void drawLegacyScene(float_t partialTick);
     void drawEntryIcons();
@@ -36,6 +45,7 @@ private:
 
     LegacyOptionsLayout layout;
     LegacyOptionsPanel panelRenderer;
+    PlayTab tab = PlayTab::Load;
     int_t page;
     int_t firstWorldIndex;
     int_t visibleWorldCount;

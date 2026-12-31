@@ -20,6 +20,7 @@
 #include "net/minecraft/src/blocks/BlockGrass.h"
 #include "net/minecraft/src/render/FontRenderer.h"
 #include "net/minecraft/src/gui/GuiButton.h"
+#include "net/minecraft/src/gui/GuiMultiplayer.h"
 #include "net/minecraft/src/core/Minecraft.h"
 #include "net/minecraft/src/render/RenderEngine.h"
 #include "net/minecraft/src/sound/SoundManager.h"
@@ -42,6 +43,7 @@ enum LegacyPlayButtonId
     // From erluza 574be913: PS2-only USB Java world importer entry.
     BUTTON_IMPORT_WORLD = 102,
 #endif
+    BUTTON_JOIN_GAME = 110,
     BUTTON_WORLD_BASE = 200
 };
 
@@ -72,6 +74,13 @@ int_t playHeaderHeight(int_t screenHeight)
     return legacyScaleToScreen(screenHeight, PLAY_HEADER_HEIGHT, 17, PLAY_HEADER_HEIGHT);
 }
 
+// The tab strip floats above the panel, so the rows start near its top edge
+// instead of under a header row.
+int_t playContentTopInset(int_t screenHeight)
+{
+    return legacyScaleToScreen(screenHeight, 6, 4, 6);
+}
+
 int_t playFooterHeight(int_t screenHeight)
 {
     return legacyScaleToScreen(screenHeight, PLAY_FOOTER_HEIGHT, 14, PLAY_FOOTER_HEIGHT);
@@ -88,14 +97,24 @@ LegacyOptionsLayout buildPlayLayout(int_t screenWidth, int_t screenHeight, int_t
     result.contentX = result.panelX + PLAY_CONTENT_INSET;
     result.contentWidth = result.panelWidth - PLAY_CONTENT_INSET * 2;
 
-    const int_t minimumHeight = playHeaderHeight(screenHeight) + playFooterHeight(screenHeight) +
+    const int_t minimumHeight = playContentTopInset(screenHeight) + playFooterHeight(screenHeight) +
         rows * result.rowHeight + std::max<int_t>(0, rows - 1) * result.rowSpacing;
     const int_t footerTop = legacyHintRowY(screenHeight) - PLAY_PANEL_FOOTER_GAP;
     const int_t availableHeight = std::max<int_t>(96, footerTop - scene.contentTop);
     result.panelHeight = std::min<int_t>(PLAY_PANEL_TARGET_HEIGHT,
         std::max<int_t>(minimumHeight, std::min<int_t>(PLAY_PANEL_TARGET_HEIGHT, availableHeight)));
     result.panelY = legacyCenteredPanelY(screenWidth, screenHeight, result.panelHeight, PLAY_PANEL_FOOTER_GAP);
-    result.firstRowY = result.panelY + playHeaderHeight(screenHeight);
+    // The tab strip floats above the panel, so lower the panel to leave room
+    // for it (without pushing it past the footer row).
+    {
+        const int_t tabStrip = std::max<int_t>(16, playHeaderHeight(screenHeight) - 6);
+        int_t desiredY = result.panelY + tabStrip;
+        const int_t maxPanelY = footerTop - result.panelHeight;
+        if (desiredY > maxPanelY)
+            desiredY = std::max<int_t>(scene.contentTop, maxPanelY);
+        result.panelY = desiredY;
+    }
+    result.firstRowY = result.panelY + playContentTopInset(screenHeight);
 
     result.titleY = scene.titleY;
     result.titleMaxWidth = scene.titleMaxWidth;
@@ -199,7 +218,7 @@ int_t LegacyPlayGameScreen::maxVisibleWorlds() const
     // is left below them is the room for world rows.
     const LegacyOptionsLayout base = buildPlayLayout(width, height, 2);
     const int_t staticRowsHeight = 2 * base.rowHeight + base.rowSpacing;
-    const int_t available = base.panelHeight - playHeaderHeight(height) - playFooterHeight(height) -
+    const int_t available = base.panelHeight - playContentTopInset(height) - playFooterHeight(height) -
         staticRowsHeight;
     return std::max<int_t>(0, std::min<int_t>(4, (available + base.rowSpacing) /
         (base.rowHeight + base.rowSpacing)));
@@ -226,46 +245,46 @@ void LegacyPlayGameScreen::rebuildButtons()
         delete button;
     controlList.clear();
 
-    const int_t pageSize = std::max<int_t>(1, maxVisibleWorlds());
-    const int_t lastPage = maxPage();
-    page = std::max<int_t>(0, std::min<int_t>(page, lastPage));
-    firstWorldIndex = page * pageSize;
-    visibleWorldCount = std::min<int_t>(pageSize,
-        std::max<int_t>(0, static_cast<int_t>(saveList.size()) - firstWorldIndex));
-
-    const int_t rows = 2 + visibleWorldCount;
-    layout = buildPlayLayout(width, height, rows);
-
     int_t row = 0;
-    controlList.push_back(new LegacyGuiButton(BUTTON_CREATE_WORLD, layout.contentX, layout.rowY(row++),
-        layout.contentWidth, layout.rowHeight, uiText("Create New World")));
-#if PLATFORM_PS2
-    // From erluza 574be913: share row 1 between Play Tutorial and Import World
-    // so visible save rows stay unchanged on PS2.
+    if (tab == PlayTab::Load)
     {
-        const int_t fixedGap = 4;
-        const int_t tutorialWidth = std::max<int_t>(1, (layout.contentWidth - fixedGap) / 2);
-        const int_t importWidth = std::max<int_t>(1, layout.contentWidth - tutorialWidth - fixedGap);
-        StringTranslate *tr = StringTranslate::getInstance();
-        const bool es = tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
-        controlList.push_back(new LegacyGuiButton(BUTTON_TUTORIAL, layout.contentX, layout.rowY(row),
-            tutorialWidth, layout.rowHeight, uiText("Play Tutorial")));
-        controlList.push_back(new LegacyGuiButton(BUTTON_IMPORT_WORLD,
-            layout.contentX + tutorialWidth + fixedGap, layout.rowY(row),
-            importWidth, layout.rowHeight, es ? "Importar mundo" : "Import World"));
-        ++row;
-    }
-#else
-    controlList.push_back(new LegacyGuiButton(BUTTON_TUTORIAL, layout.contentX, layout.rowY(row++),
-        layout.contentWidth, layout.rowHeight, uiText("Play Tutorial")));
-#endif
+        const int_t pageSize = std::max<int_t>(1, maxVisibleWorlds());
+        const int_t lastPage = maxPage();
+        page = std::max<int_t>(0, std::min<int_t>(page, lastPage));
+        firstWorldIndex = page * pageSize;
+        visibleWorldCount = std::min<int_t>(pageSize,
+            std::max<int_t>(0, static_cast<int_t>(saveList.size()) - firstWorldIndex));
 
-    for (int_t i = 0; i < visibleWorldCount; ++i)
+        layout = buildPlayLayout(width, height, std::max<int_t>(1, visibleWorldCount));
+        for (int_t i = 0; i < visibleWorldCount; ++i)
+        {
+            const int_t saveIndex = firstWorldIndex + i;
+            controlList.push_back(new LegacyGuiButton(BUTTON_WORLD_BASE + saveIndex,
+                layout.contentX, layout.rowY(row++), layout.contentWidth, layout.rowHeight,
+                getSaveName(saveIndex)));
+        }
+    }
+    else if (tab == PlayTab::Create)
     {
-        const int_t saveIndex = firstWorldIndex + i;
-        controlList.push_back(new LegacyGuiButton(BUTTON_WORLD_BASE + saveIndex,
-            layout.contentX, layout.rowY(row++), layout.contentWidth, layout.rowHeight,
-            getSaveName(saveIndex)));
+#if PLATFORM_PS2
+        layout = buildPlayLayout(width, height, 3);
+#else
+        layout = buildPlayLayout(width, height, 2);
+#endif
+        controlList.push_back(new LegacyGuiButton(BUTTON_CREATE_WORLD, layout.contentX, layout.rowY(row++),
+            layout.contentWidth, layout.rowHeight, uiText("Create New World")));
+        controlList.push_back(new LegacyGuiButton(BUTTON_TUTORIAL, layout.contentX, layout.rowY(row++),
+            layout.contentWidth, layout.rowHeight, uiText("Play Tutorial")));
+#if PLATFORM_PS2
+        controlList.push_back(new LegacyGuiButton(BUTTON_IMPORT_WORLD, layout.contentX, layout.rowY(row++),
+            layout.contentWidth, layout.rowHeight, uiText("Import World")));
+#endif
+    }
+    else
+    {
+        layout = buildPlayLayout(width, height, 1);
+        controlList.push_back(new LegacyGuiButton(BUTTON_JOIN_GAME, layout.contentX, layout.rowY(row++),
+            layout.contentWidth, layout.rowHeight, uiText("Join Game")));
     }
 
     if (controlList.empty())
@@ -274,6 +293,80 @@ void LegacyPlayGameScreen::rebuildButtons()
         selectedControlIndex = std::max<int_t>(0,
             std::min<int_t>(selectedControlIndex, static_cast<int_t>(controlList.size()) - 1));
     syncSelectedButton();
+}
+
+void LegacyPlayGameScreen::setTab(PlayTab newTab)
+{
+    if (tab == newTab)
+        return;
+    tab = newTab;
+    selectedControlIndex = 0;
+    hoveredControlIndex = -1;
+    page = 0;
+    rebuildButtons();
+}
+
+void LegacyPlayGameScreen::cycleTab(int_t direction)
+{
+    const int_t next = (static_cast<int_t>(tab) + (direction >= 0 ? 1 : 2)) % 3;
+    setTab(static_cast<PlayTab>(next));
+    if (mc != nullptr && mc->sndManager != nullptr)
+        mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
+}
+
+void LegacyPlayGameScreen::tabRect(int_t index, int_t &x, int_t &y, int_t &w, int_t &h) const
+{
+    w = std::max<int_t>(1, layout.panelWidth / 3);
+    x = layout.panelX + index * w;
+    h = std::max<int_t>(16, playHeaderHeight(height) - 6);
+    // Floating tabs: fully above the panel with a small gap, so they read as
+    // detached pieces instead of part of the panel frame.
+    y = layout.panelY - h - 2;
+    if (index == 2)
+        w = std::max<int_t>(1, layout.panelWidth - 2 * w);
+}
+
+int_t LegacyPlayGameScreen::tabAt(int_t mouseX, int_t mouseY) const
+{
+    for (int_t i = 0; i < 3; ++i)
+    {
+        int_t x, y, w, h;
+        tabRect(i, x, y, w, h);
+        if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h)
+            return i;
+    }
+    return -1;
+}
+
+void LegacyPlayGameScreen::drawTabs()
+{
+    const std::string labels[3] = {uiText("Load"), uiText("Create"), uiText("Join")};
+
+    // Inset content well inside the panel; the tabs float over its top edge.
+    const int_t wellX = layout.panelX + 6;
+    const int_t wellRight = layout.panelX + layout.panelWidth - 6;
+    const int_t wellTop = layout.panelY + 4;
+    const int_t wellBottom = layout.panelY + layout.panelHeight - 6;
+    drawRect(wellX, wellTop, wellRight, wellBottom, static_cast<int_t>(0xFF373737u));
+    drawRect(wellX + 1, wellTop + 1, wellRight - 1, wellBottom - 1, static_cast<int_t>(0xFF8B8B8Bu));
+
+    for (int_t i = 0; i < 3; ++i)
+    {
+        int_t x, y, w, h;
+        tabRect(i, x, y, w, h);
+        const bool active = static_cast<int_t>(tab) == i;
+        const int_t face = active ? static_cast<int_t>(0xFFC6C6C6u) : static_cast<int_t>(0xFF8B8B8Bu);
+        const int_t light = active ? static_cast<int_t>(0xFFFFFFFFu) : static_cast<int_t>(0xFFB4B4B4u);
+        const int_t dark = static_cast<int_t>(0xFF2B2B2Bu);
+
+        drawRect(x + 2, y, x + w - 2, y + h, face);
+        drawRect(x + 2, y, x + w - 2, y + 1, light);
+        drawRect(x + 1, y + 1, x + 2, y + h, light);
+        drawRect(x + w - 2, y + 1, x + w - 1, y + h, dark);
+        drawRect(x + 2, y + h - 1, x + w - 2, y + h, dark);
+        drawCenteredString(fontRenderer, labels[i], x + w / 2, y + (h - 8) / 2 + 1,
+            active ? 0x000000 : 0xE0E0E0);
+    }
 }
 
 void LegacyPlayGameScreen::syncSelectedButton()
@@ -365,7 +458,11 @@ void LegacyPlayGameScreen::updateScreen()
         return;
     }
 #endif
-    if ((pad.pressed & PLATFORM_TEXT_UP) != 0)
+    if ((pad.pressed & PLATFORM_TEXT_TAB_LEFT) != 0)
+        cycleTab(-1);
+    else if ((pad.pressed & PLATFORM_TEXT_TAB_RIGHT) != 0)
+        cycleTab(1);
+    else if ((pad.pressed & PLATFORM_TEXT_UP) != 0)
         moveSelection(-1);
     else if ((pad.pressed & PLATFORM_TEXT_DOWN) != 0)
         moveSelection(1);
@@ -445,6 +542,11 @@ void LegacyPlayGameScreen::actionPerformed(GuiButton *button)
         return;
     }
 #endif
+    if (button->id == BUTTON_JOIN_GAME)
+    {
+        mc->displayGuiScreen(new GuiMultiplayer(this));
+        return;
+    }
     if (button->id >= BUTTON_WORLD_BASE)
     {
         const int_t index = button->id - BUTTON_WORLD_BASE;
@@ -473,9 +575,35 @@ void LegacyPlayGameScreen::keyTyped(char_t c, int_t key)
         moveSelection(1);
         return;
     }
+    if (key == 203)
+    {
+        cycleTab(-1);
+        return;
+    }
+    if (key == 205)
+    {
+        cycleTab(1);
+        return;
+    }
     if (key == 28)
         activateSelection();
 #endif
+}
+
+void LegacyPlayGameScreen::mouseClicked(int_t x, int_t y, int_t button)
+{
+    if (button == 0)
+    {
+        const int_t index = tabAt(x, y);
+        if (index >= 0)
+        {
+            if (mc != nullptr && mc->sndManager != nullptr)
+                mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
+            setTab(static_cast<PlayTab>(index));
+            return;
+        }
+    }
+    GuiScreen::mouseClicked(x, y, button);
 }
 
 void LegacyPlayGameScreen::handleMouseInput()
@@ -497,11 +625,6 @@ void LegacyPlayGameScreen::drawLegacyScene(float_t partialTick)
     else
         drawGradientRect(0, 0, width, height, static_cast<int_t>(0x14000000u), static_cast<int_t>(0x3c000000u));
 
-    LegacyMainMenuLayout titleLayout{};
-    titleLayout.titleY = layout.titleY;
-    titleLayout.titleMaxWidth = layout.titleMaxWidth;
-    titleLayout.titleMaxHeight = layout.titleMaxHeight;
-    legacyDrawTitleTexture(mc, titleLayout, width, zLevel, nullptr);
     panelRenderer.draw(layout);
 }
 
@@ -566,14 +689,16 @@ void LegacyPlayGameScreen::drawScreen(int_t mouseX, int_t mouseY, float_t partia
     }
 
     drawLegacyScene(partialTick);
-    drawPanelTitle(fontRenderer, uiText("Start Game"), width / 2, layout.panelY + 8);
+    drawTabs();
     GuiScreen::drawScreen(mouseX, mouseY, partialTick);
-    drawEntryIcons();
-    drawScrollIndicators();
+    if (tab != PlayTab::Join)
+        drawEntryIcons();
+    if (tab == PlayTab::Load)
+        drawScrollIndicators();
     drawMenuControlHints();
 
-    if (saveList.empty())
-        drawPanelTitle(fontRenderer, uiText("No Games Found"), width / 2, layout.rowY(2) + 10);
+    if (tab == PlayTab::Load && saveList.empty())
+        drawPanelTitle(fontRenderer, uiText("No Games Found"), width / 2, layout.rowY(0) + 10);
     if (tutorialMessageTicks > 0 && !tutorialMessage.empty())
         drawCenteredString(fontRenderer, tutorialMessage, width / 2,
             layout.panelY + layout.panelHeight - 15, 0xffff00);
