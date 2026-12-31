@@ -63,6 +63,19 @@ private:
     // Java UI scrollbar drag state (the Legacy UI uses its own bar).
     bool draggingScrollbar = false;
     int_t scrollbarGrabOffset = 0;
+    // Legacy UI list geometry, captured by drawLegacyScreen() so mouse input
+    // can hit-test the rows, the tick boxes and the scrollbar.
+    int_t legacyListX = 0;
+    int_t legacyListW = 0;
+    int_t legacyRowW = 0;
+    int_t legacyRowH = 0;
+    int_t legacyRowGap = 0;
+    int_t legacyFirstRowY = 0;
+    int_t legacyListH = 0;
+    int_t legacyVisibleRows = 0;
+    int_t legacyCount = 0;
+    bool legacyDraggingScrollbar = false;
+    int_t legacyScrollGrabOffset = 0;
     bool searching = false;
     bool openLatch = true;
     GuiTextField *searchField = nullptr;

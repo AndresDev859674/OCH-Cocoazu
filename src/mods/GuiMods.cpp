@@ -482,6 +482,67 @@ void GuiMods::mouseClicked(int_t x, int_t y, int_t button)
     if (searchField != nullptr)
         searchField->mouseClicked(x, y, button);
 
+    // Legacy UI list: mouse clicks on the rows, the enabled tick box and the
+    // scrollbar (the pad path is in handleSpecializedMenuInput()).
+    if (isLegacyMode() && button == 0)
+    {
+        const int_t count = legacyCount;
+        if (count > legacyVisibleRows && legacyListH > 4 &&
+            x >= legacyListX + legacyListW - 7 && x <= legacyListX + legacyListW - 1 &&
+            y >= legacyFirstRowY && y < legacyFirstRowY + legacyListH)
+        {
+            const int_t inner = legacyListH - 2;
+            const int_t maxScroll = std::max<int_t>(1, count - legacyVisibleRows);
+            const int_t thumbH = std::max<int_t>(6, inner * legacyVisibleRows / count);
+            const int_t thumbY = legacyFirstRowY + 1 + (inner - thumbH) * scrollOffset / maxScroll;
+            if (y >= thumbY && y < thumbY + thumbH)
+            {
+                legacyScrollGrabOffset = y - thumbY;
+            }
+            else
+            {
+                legacyScrollGrabOffset = thumbH / 2;
+                const int_t span = std::max<int_t>(1, inner - thumbH);
+                scrollOffset = std::clamp<int_t>(
+                    ((y - legacyFirstRowY - 1 - legacyScrollGrabOffset) * maxScroll + span / 2) / span,
+                    0, maxScroll);
+            }
+            if (selectedIndex < scrollOffset)
+                selectedIndex = scrollOffset;
+            if (selectedIndex >= scrollOffset + legacyVisibleRows)
+                selectedIndex = scrollOffset + legacyVisibleRows - 1;
+            refreshActionButtons();
+            legacyDraggingScrollbar = true;
+            return;
+        }
+
+        const int_t stride = legacyRowH + legacyRowGap;
+        if (x >= legacyListX && x < legacyListX + legacyRowW && y >= legacyFirstRowY && stride > 0)
+        {
+            const int_t row = (y - legacyFirstRowY) / stride;
+            const int_t idx = scrollOffset + row;
+            if (row >= 0 && row < legacyVisibleRows && idx >= 0 && idx < count)
+            {
+                const int_t tickX = legacyListX + legacyRowW - 17;
+                const int_t rowTop = legacyFirstRowY + row * stride;
+                const bool onTick = x >= tickX - 2 && x <= tickX + 14 &&
+                    y >= rowTop + (legacyRowH - 12) / 2 - 2 && y <= rowTop + (legacyRowH + 12) / 2 + 2;
+                selectedIndex = idx;
+                if (onTick)
+                {
+                    toggleSelectedMod();
+                }
+                else
+                {
+                    refreshActionButtons();
+                    if (mc != nullptr && mc->sndManager != nullptr)
+                        mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
+                }
+                return;
+            }
+        }
+    }
+
     // Hit-test visible catalog cards in Java UI
     if (!isLegacyMode() && button == 0)
     {
@@ -535,6 +596,26 @@ void GuiMods::mouseClicked(int_t x, int_t y, int_t button)
 
 void GuiMods::mouseMovedOrUp(int_t x, int_t y, int_t button)
 {
+    if (legacyDraggingScrollbar)
+    {
+        if (button == 0)
+        {
+            legacyDraggingScrollbar = false;
+            return;
+        }
+        const int_t inner = legacyListH - 2;
+        const int_t maxScroll = std::max<int_t>(1, legacyCount - legacyVisibleRows);
+        const int_t thumbH = std::max<int_t>(6, inner * legacyVisibleRows / std::max<int_t>(1, legacyCount));
+        const int_t span = std::max<int_t>(1, inner - thumbH);
+        const int_t target = y - legacyFirstRowY - 1 - legacyScrollGrabOffset;
+        scrollOffset = std::clamp<int_t>((target * maxScroll + span / 2) / span, 0, maxScroll);
+        if (selectedIndex < scrollOffset)
+            selectedIndex = scrollOffset;
+        if (selectedIndex >= scrollOffset + legacyVisibleRows)
+            selectedIndex = scrollOffset + legacyVisibleRows - 1;
+        refreshActionButtons();
+        return;
+    }
     if (draggingScrollbar)
     {
         if (button == 0)
@@ -704,6 +785,15 @@ void GuiMods::drawLegacyScreen(float_t partialTick)
     const int_t listW = wide ? (l.contentW * 58 / 100) : l.contentW;
     const int_t listH = l.visibleRows * l.rowH + (l.visibleRows - 1) * l.rowGap;
     const int_t rowW = listW - 7;
+    legacyListX = listX;
+    legacyListW = listW;
+    legacyRowW = rowW;
+    legacyRowH = l.rowH;
+    legacyRowGap = l.rowGap;
+    legacyFirstRowY = l.firstRowY;
+    legacyListH = listH;
+    legacyVisibleRows = l.visibleRows;
+    legacyCount = count;
 
     if (count == 0)
     {
