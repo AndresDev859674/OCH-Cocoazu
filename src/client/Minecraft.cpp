@@ -175,6 +175,7 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "net/minecraft/src/render/Tessellator.h"
 #include "net/minecraft/src/legacy/startup/StartupPresentation.h"
 #include "net/minecraft/src/legacy/LegacyDebugOptions.h"
+#include "net/minecraft/src/gui/GuiDebugOptions.h"
 #include "net/minecraft/src/legacy/LegacyPanorama.h"
 #if PLATFORM_XBOX || PLATFORM_PS2
 #include "net/minecraft/src/legacy/XboxCraftingScreen.h"
@@ -3017,7 +3018,14 @@ void Minecraft::runTick()
                 gameSettings->hideGUI = !gameSettings->hideGUI;
             if (eventKey == lwjgl::Keyboard::KEY_F3)
             {
-                if (gameSettings->legacyUI)
+                // Shift+F3 opens the Java-UI debug options on every UI style
+                // (Ctrl+F3 is grabbed by KDE Plasma); plain F3 keeps the
+                // Legacy menu / overlay toggle.
+                const bool shift = lwjgl::Keyboard::isKeyDown(lwjgl::Keyboard::KEY_LSHIFT) ||
+                                   lwjgl::Keyboard::isKeyDown(lwjgl::Keyboard::KEY_RSHIFT);
+                if (shift)
+                    displayGuiScreen(new GuiDebugOptions(nullptr, gameSettings));
+                else if (gameSettings->legacyUI)
                     displayGuiScreen(new LegacyDebugOptions(nullptr, gameSettings));
                 else
                     gameSettings->showDebugInfo = !gameSettings->showDebugInfo;
