@@ -2,6 +2,7 @@
 
 #include <map>
 #include <string>
+#include <memory>
 #include <vector>
 
 #include "MapGenStructure.h"
@@ -31,7 +32,7 @@ private:
 
 	std::vector<BiomeGenBase *> allowedBiomeGenBases;
 	bool ranBiomeCheck;
-	std::vector<ChunkCoordIntPair *> structureCoords;
+	std::vector<std::unique_ptr<ChunkCoordIntPair>> structureCoords;
 	double strongholdDistance;
 	int_t strongholdSpread;
 	bool useCustomParams;

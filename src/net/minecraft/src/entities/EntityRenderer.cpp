@@ -1076,8 +1076,11 @@ void EntityRenderer::getMouseOver(float partialTicks)
 
     const bool testController = dynamic_cast<PlayerControllerTest *>(mc->playerController) != nullptr;
     double blockReach = testController ? 32.0 : mc->playerController->getBlockReachDistance();
+    // Trace before deleting: if rayTrace throws (allocation), objectMouseOver
+    // must keep pointing at memory it still owns.
+    MovingObjectPosition *traced = mc->renderViewEntity->rayTrace(blockReach, partialTicks);
     delete mc->objectMouseOver;
-    mc->objectMouseOver = mc->renderViewEntity->rayTrace(blockReach, partialTicks);
+    mc->objectMouseOver = traced;
 
     double closestBlockDistance = blockReach;
     Vec3D *viewPos = mc->renderViewEntity->getPosition(partialTicks);
@@ -1159,8 +1162,10 @@ void EntityRenderer::getMouseOver(float partialTicks)
     if (pointedEntity != nullptr &&
         (closestEntityDistance < closestBlockDistance || mc->objectMouseOver == nullptr))
     {
+        // Allocate first; a throwing new must not leave objectMouseOver dangling.
+        MovingObjectPosition *entityHit = new MovingObjectPosition(pointedEntity);
         delete mc->objectMouseOver;
-        mc->objectMouseOver = new MovingObjectPosition(pointedEntity);
+        mc->objectMouseOver = entityHit;
     }
 }
 

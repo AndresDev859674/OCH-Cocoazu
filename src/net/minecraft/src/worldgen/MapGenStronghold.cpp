@@ -26,7 +26,7 @@ int_t javaRoundToInt(double value)
 } // namespace
 
 MapGenStronghold::MapGenStronghold()
-	: ranBiomeCheck(false), structureCoords(3, nullptr), strongholdDistance(32.0), strongholdSpread(3), useCustomParams(false)
+	: ranBiomeCheck(false), structureCoords(3), strongholdDistance(32.0), strongholdSpread(3), useCustomParams(false)
 {
 	// 1.7.10 MapGenStronghold.java:20-27: every registered biome whose root height is above 0
 	// (no oceans, rivers, swamps or beaches at 0.0), instead of 1.6.4's fixed list. The list is
@@ -59,7 +59,8 @@ MapGenStronghold::MapGenStronghold(const std::map<std::string, std::string> &opt
 			if (endPtr != entry.second.c_str() && *endPtr == '\0')
 			{
 				const int_t count = v < 1 ? 1 : (v > 128 ? 128 : static_cast<int_t>(v));
-				structureCoords.assign(static_cast<std::size_t>(count), nullptr);
+				structureCoords.clear();
+				structureCoords.resize(static_cast<std::size_t>(count));
 			}
 		}
 		else if (entry.first == "spread")
@@ -72,11 +73,7 @@ MapGenStronghold::MapGenStronghold(const std::map<std::string, std::string> &opt
 	}
 }
 
-MapGenStronghold::~MapGenStronghold()
-{
-	for (ChunkCoordIntPair *coord : structureCoords)
-		delete coord;
-}
+MapGenStronghold::~MapGenStronghold() = default;
 
 void MapGenStronghold::ensureStructureCoords()
 {
@@ -99,12 +96,9 @@ void MapGenStronghold::ensureStructureCoords()
 		if (chunkZ < -2) chunkZ = -2;
 		if (chunkZ > 1) chunkZ = 1;
 
-		delete structureCoords[0];
-		structureCoords[0] = new ChunkCoordIntPair(chunkX, chunkZ);
-		delete structureCoords[1];
-		structureCoords[1] = nullptr;
-		delete structureCoords[2];
-		structureCoords[2] = nullptr;
+		structureCoords[0].reset(new ChunkCoordIntPair(chunkX, chunkZ));
+		structureCoords[1].reset();
+		structureCoords[2].reset();
 		ranBiomeCheck = true;
 		return;
 	}
@@ -132,8 +126,7 @@ void MapGenStronghold::ensureStructureCoords()
 			delete position;
 		}
 
-		delete structureCoords[index];
-		structureCoords[index] = new ChunkCoordIntPair(chunkX, chunkZ);
+		structureCoords[index].reset(new ChunkCoordIntPair(chunkX, chunkZ));
 		if (useCustomParams)
 		{
 			angle += 3.14159265358979323846 * 2.0 * static_cast<double>(ring) / static_cast<double>(spread);
@@ -155,9 +148,9 @@ void MapGenStronghold::ensureStructureCoords()
 bool MapGenStronghold::canSpawnStructureAtCoords(int_t chunkX, int_t chunkZ)
 {
 	ensureStructureCoords();
-	for (ChunkCoordIntPair *coord : structureCoords)
+	for (const std::unique_ptr<ChunkCoordIntPair> &coord : structureCoords)
 	{
-		if (coord != nullptr && coord->chunkXPos == chunkX && coord->chunkZPos == chunkZ)
+		if (coord && coord->chunkXPos == chunkX && coord->chunkZPos == chunkZ)
 			return true;
 	}
 	return false;
@@ -168,9 +161,9 @@ std::vector<ChunkPosition *> MapGenStronghold::getStructureCoordinates()
 	ensureStructureCoords();
 	std::vector<ChunkPosition *> result;
 	result.reserve(structureCoords.size());
-	for (ChunkCoordIntPair *coord : structureCoords)
+	for (const std::unique_ptr<ChunkCoordIntPair> &coord : structureCoords)
 	{
-		if (coord != nullptr)
+		if (coord)
 			result.push_back(new ChunkPosition(JavaArithmetic::intAdd(JavaArithmetic::intShl(coord->chunkXPos, 4), 8), 64, JavaArithmetic::intAdd(JavaArithmetic::intShl(coord->chunkZPos, 4), 8)));
 	}
 	return result;
