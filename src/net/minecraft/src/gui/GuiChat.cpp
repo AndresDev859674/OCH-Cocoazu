@@ -16,7 +16,12 @@
 #include "entities/EntityPlayerSP.h"
 #include "render/FontRenderer.h"
 #include "GuiChatConfirmLink.h"
+#include "GuiEmojiTable.h"
+#include "UiStrings.h"
+#include "GuiButton.h"
 #include "GuiIngame.h"
+#include "mods/emojis/EmojiMod.h"
+#include "mods/emojis/EmojiRenderer.h"
 #include "GuiPlayerInfo.h"
 #include "GuiTextField.h"
 #include "HudSafeArea.h"
@@ -35,6 +40,28 @@
 
 namespace
 {
+// Button that shows an emoji icon instead of a text label.
+class GuiEmojiIconButton : public GuiButton
+{
+public:
+    GuiEmojiIconButton(int_t id, int_t x, int_t y, int_t w, int_t h)
+        : GuiButton(id, x, y, w, h, "")
+    {
+    }
+
+    void drawButton(Minecraft *mc, int_t mouseX, int_t mouseY) override
+    {
+        (void)mouseX;
+        (void)mouseY;
+        if (mc == nullptr || mc->renderEngine == nullptr)
+            return;
+        // No button frame and no selection highlight: just the emoji.
+        EmojiRenderer::drawIcon(mc->renderEngine, EmojiRenderer::findCode("smile"),
+            xPosition + (width - EmojiRenderer::ICON_SIZE) / 2,
+            yPosition + (height - EmojiRenderer::ICON_SIZE) / 2);
+    }
+};
+
 bool chatIsSpanish()
 {
     StringTranslate *tr = StringTranslate::getInstance();
@@ -100,7 +127,11 @@ void GuiChat::initGui()
     const int_t fieldY = height - 12 - safe.bottom;
 #endif
     const int_t fieldX = std::max<int_t>(4, safe.left + 2);
-    const int_t fieldW = std::max<int_t>(40, width - fieldX - std::max<int_t>(2, safe.right));
+    int_t fieldW = std::max<int_t>(40, width - fieldX - std::max<int_t>(2, safe.right));
+    // Reserve room at the right of the input for the emoji picker.
+    const bool emojiPicker = EmojiMod::isActive();
+    if (emojiPicker)
+        fieldW = std::max<int_t>(40, fieldW - 28);
     messageField = new GuiTextField(this, fontRenderer, fieldX, fieldY, fieldW, 12, "");
     messageField->setMaxStringLength(100);
     messageField->setEnableBackgroundDrawing(false);
@@ -113,7 +144,29 @@ void GuiChat::initGui()
 #else
     messageField->setCanLoseFocus(false);
 #endif
+    if (emojiPicker)
+        // Vertically centred on the 12 px chat field: the 8 px icon sits at
+        // y + (20 - 8) / 2, so the button top is fieldY - 6.
+        controlList.push_back(new GuiEmojiIconButton(100, fieldX + fieldW + 4, fieldY - 6, 24, 20));
     updateLiveSuggestions();
+}
+
+void GuiChat::actionPerformed(GuiButton *button)
+{
+    if (button != nullptr && button->id == 100 && mc != nullptr)
+    {
+        mc->displayGuiScreen(new GuiEmojiTable(this));
+        return;
+    }
+    GuiScreen::actionPerformed(button);
+}
+
+void GuiChat::insertEmoji(const std::string &code)
+{
+    if (messageField == nullptr)
+        return;
+    messageField->setText(messageField->getText() + ":" + code + ":");
+    messageField->setFocused(true);
 }
 
 void GuiChat::onGuiClosed()

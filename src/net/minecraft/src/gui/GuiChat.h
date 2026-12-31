@@ -5,6 +5,7 @@
 #include <vector>
 
 class GuiTextField;
+class GuiButton;
 
 // net.minecraft.src.GuiChat
 class GuiChat : public GuiScreen
@@ -18,7 +19,10 @@ public:
 	void onGuiClosed() override;
 	void updateScreen() override;
 	void handleMouseInput() override;
+	void actionPerformed(GuiButton *button) override;
 	void confirmClicked(bool confirmed, int_t id) override;
+	// Appends :code: to the message field (called by the emoji picker).
+	void insertEmoji(const std::string &code);
 	void completePlayerName();
 	// Java 1.7.10 GuiChat.onAutocompleteResponse: the server's matches for the word typed.
 	// checkWord: a reply was lost before, so this one may belong to an older question.

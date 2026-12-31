@@ -70,6 +70,8 @@ float xboxLightmapV();
 #include "legacy/LegacyHudLayout.h"
 #include "legacy/LegacyInterfaceSettings.h"
 #include "legacy/LegacyCraftingScreen.h"
+#include "mods/emojis/EmojiMod.h"
+#include "mods/emojis/EmojiRenderer.h"
 #include "pc/render/PcRenderBackend.h"
 #if PLATFORM_PC_LEGACY || defined(PS2_PLATFORM)
 #include "pc/render/PcLegacyHudCachePolicy.h"
@@ -1876,7 +1878,12 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 			int_t cy = -i5 * 9;
 			drawRect(cx, cy - 1, cx + chatW, cy + 8, JavaArithmetic::intShl(msgAlpha / 2, 24));
 			renderEnable(RenderCapability::Blend);
-			fr->drawStringWithShadow(line->message, cx, cy, JavaArithmetic::intAdd(0xffffff, JavaArithmetic::intShl(msgAlpha, 24)));
+			const int_t messageColor =
+				JavaArithmetic::intAdd(0xffffff, JavaArithmetic::intShl(msgAlpha, 24));
+			if (EmojiMod::isActive())
+				EmojiRenderer::drawString(mc->renderEngine, fr, line->message, cx, cy, messageColor);
+			else
+				fr->drawStringWithShadow(line->message, cx, cy, messageColor);
 		}
 	}
 	renderPopMatrix();

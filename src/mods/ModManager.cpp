@@ -24,6 +24,7 @@
 #include "ps2playlist/Ps2PlaylistMod.h"
 #endif
 #include "adminmode/AdminModeMod.h"
+#include "emojis/EmojiMod.h"
 
 #include "net/minecraft/src/world/WorldInfo.h"
 #include "net/minecraft/src/world/World.h"
@@ -69,7 +70,7 @@ const std::vector<std::string> &compiledModIds()
 #ifdef PS2_PLATFORM
         "ps2playlist",
 #endif
-        "adminmode",
+        "adminmode", "emojis",
     };
     return ids;
 }
@@ -90,6 +91,7 @@ std::unique_ptr<IMod> createCompiledMod(const std::string &id)
     if (id == "ps2playlist") return std::make_unique<Ps2PlaylistMod>();
 #endif
     if (id == "adminmode") return std::make_unique<AdminModeMod>();
+    if (id == "emojis") return std::make_unique<EmojiMod>();
     return nullptr;
 }
 
@@ -283,6 +285,8 @@ void ModManager::init(Minecraft *mcInstance)
 #endif
     if (getMod("adminmode") == nullptr)
         registerMod(std::make_unique<AdminModeMod>());
+    if (getMod("emojis") == nullptr)
+        registerMod(std::make_unique<EmojiMod>());
     MODS_BOOT_STEP("registered %u built-in mods\n", static_cast<unsigned>(mods.size()));
 
     // Scan and load installed .ochpack packages from the persistent game mods directory
@@ -565,6 +569,7 @@ void ModManager::scanAndLoadPacks()
         else if (pack.id == "villagelocator")     newMod = std::make_unique<VillageLocatorMod>();
         else if (pack.id == "serverutils")        newMod = std::make_unique<ServerUtilsMod>();
         else if (pack.id == "dynamiclights")      newMod = std::make_unique<DynamicLightsMod>();
+        else if (pack.id == "emojis")             newMod = std::make_unique<EmojiMod>();
         else                                      newMod = std::make_unique<DynamicMod>(pack);
 
         if (newMod)
