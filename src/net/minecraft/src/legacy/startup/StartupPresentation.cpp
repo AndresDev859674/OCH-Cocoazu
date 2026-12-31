@@ -14,6 +14,7 @@
 #include "platform/Log.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
+#include "lwjgl/Display.h"
 #if PLATFORM_PS2
 #include "ps2/input/Ps2PadState.h"
 #endif
@@ -26,6 +27,20 @@
 
 namespace
 {
+
+// The startup logos run before the main loop, so Minecraft::displayWidth/Height
+// are never refreshed here. Ask the display directly instead.
+int_t liveDisplayWidth(Minecraft* minecraft)
+{
+    const lwjgl::DisplayMode mode = lwjgl::Display::getDisplayMode();
+    return mode.getWidth() > 0 ? mode.getWidth() : minecraft->displayWidth;
+}
+
+int_t liveDisplayHeight(Minecraft* minecraft)
+{
+    const lwjgl::DisplayMode mode = lwjgl::Display::getDisplayMode();
+    return mode.getHeight() > 0 ? mode.getHeight() : minecraft->displayHeight;
+}
 
 constexpr int kFadeInMs = 1000;
 constexpr int kHoldMs = 2000;
@@ -52,15 +67,17 @@ float overlayAlphaForElapsed(int elapsedMs)
 
 void prepareFrame(Minecraft* minecraft)
 {
-    renderViewport(0, 0, minecraft->displayWidth, minecraft->displayHeight);
+    const int_t frameWidth = liveDisplayWidth(minecraft);
+    const int_t frameHeight = liveDisplayHeight(minecraft);
+    renderViewport(0, 0, frameWidth, frameHeight);
     renderClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     renderClear(RenderClearMask::Color | RenderClearMask::Depth);
 
     renderMatrixMode(RenderMatrixMode::Projection);
     renderLoadIdentity();
     renderOrtho(0.0,
-                static_cast<double>(minecraft->displayWidth),
-                static_cast<double>(minecraft->displayHeight),
+                static_cast<double>(frameWidth),
+                static_cast<double>(frameHeight),
                 0.0,
                 1000.0,
                 3000.0);
@@ -78,33 +95,99 @@ void prepareFrame(Minecraft* minecraft)
     renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
-void drawFullscreenTexture(Minecraft* minecraft, int_t texture)
+struct EdgeColors
 {
+    int_t topLeft = 0x000000;
+    int_t bottomLeft = 0x000000;
+    int_t topRight = 0x000000;
+    int_t bottomRight = 0x000000;
+};
+
+// First non-transparent pixel walking inwards from a corner, as RGB.
+int_t sampleCorner(const std::vector<int_t>& pixels, int_t w, int_t h,
+                   int_t x0, int_t y0, int_t dx, int_t dy)
+{
+    for (int_t i = 0; i < 16; ++i)
+    {
+        const int_t x = x0 + dx * i;
+        const int_t y = y0 + dy * i;
+        if (x < 0 || y < 0 || x >= w || y >= h)
+            break;
+        const int_t argb = pixels[static_cast<std::size_t>(y) * w + x];
+        if (((argb >> 24) & 0xFF) != 0)
+            return argb & 0xFFFFFF;
+    }
+    return 0x000000;
+}
+
+EdgeColors sampleLogoEdges(Minecraft* minecraft, const char* resourcePath)
+{
+    EdgeColors colors;
+    if (minecraft == nullptr || minecraft->renderEngine == nullptr || resourcePath == nullptr)
+        return colors;
+    std::vector<int_t> pixels;
+    int_t w = 0;
+    int_t h = 0;
+    if (!minecraft->renderEngine->readTextureImageDataWithSize(resourcePath, pixels, w, h) ||
+        w <= 0 || h <= 0 || pixels.size() < static_cast<std::size_t>(w) * h)
+        return colors;
+    colors.topLeft = sampleCorner(pixels, w, h, 0, 0, 1, 1);
+    colors.topRight = sampleCorner(pixels, w, h, w - 1, 0, -1, 1);
+    colors.bottomLeft = sampleCorner(pixels, w, h, 0, h - 1, 1, -1);
+    colors.bottomRight = sampleCorner(pixels, w, h, w - 1, h - 1, -1, -1);
+    return colors;
+}
+
+void fillVerticalGradient(float x0, float x1, float y0, float y1, int_t top, int_t bottom)
+{
+    renderDisable(RenderCapability::Texture2D);
+    renderDisable(RenderCapability::Blend);
+    Tessellator* tessellator = &Tessellator::instance;
+    tessellator->startDrawingQuads();
+    tessellator->setColorRGBA_I(top, 255);
+    tessellator->addVertex(x0, y0, 0.0f);
+    tessellator->addVertex(x1, y0, 0.0f);
+    tessellator->setColorRGBA_I(bottom, 255);
+    tessellator->addVertex(x1, y1, 0.0f);
+    tessellator->addVertex(x0, y1, 0.0f);
+    tessellator->draw();
+}
+
+void drawFullscreenTexture(Minecraft* minecraft, int_t texture, const EdgeColors& edges)
+{
+    // Live drawable size: the window can be resized while the startup logos
+    // play, before the main loop updates Minecraft::displayWidth/Height.
+    const lwjgl::DisplayMode mode = lwjgl::Display::getDisplayMode();
+    const float displayWidth = static_cast<float>(mode.getWidth());
+    const float displayHeight = static_cast<float>(mode.getHeight());
+
+    // The startup logos are authored at 4:3, so always draw them at that
+    // aspect ratio, centred. PS2/Wii widescreen is anamorphic: the full 4:3
+    // logical framebuffer is stretched to 16:9 by the output, so a 4:3 image
+    // keeps its proportions by occupying 3/4 of the framebuffer width.
+    // Desktop panels have square pixels, so there the image is sized from
+    // the display height. On a 4:3 display both give the full width.
     float x0 = 0.0f;
     float y0 = 0.0f;
-    float x1 = static_cast<float>(minecraft->displayWidth);
-    float y1 = static_cast<float>(minecraft->displayHeight);
-    const float displayWidth = static_cast<float>(minecraft->displayWidth);
-    const float displayHeight = static_cast<float>(minecraft->displayHeight);
-    // On a widescreen display the 4:3 logos are centred instead of stretched.
-    // PS2/Wii widescreen is anamorphic: the full 4:3 logical framebuffer is
-    // stretched to 16:9 by the output, so a 4:3 image keeps its proportions by
-    // occupying 3/4 of the framebuffer width. Desktop panels have square pixels,
-    // so there the 4:3 image is sized from the display height.
-    const bool widescreen = minecraft->gameSettings != nullptr && minecraft->gameSettings->widescreen;
-    if (widescreen && displayWidth > displayHeight)
-    {
+    float x1 = displayWidth;
+    float y1 = displayHeight;
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
-        const float side = displayWidth * 0.75f;
+    const float side = displayWidth * 0.75f;
 #else
-        const float side = displayHeight * (4.0f / 3.0f);
+    const float side = displayHeight * (4.0f / 3.0f);
 #endif
-        if (side < displayWidth)
-        {
-            x0 = (displayWidth - side) * 0.5f;
-            x1 = x0 + side;
-        }
+    if (side < displayWidth)
+    {
+        x0 = (displayWidth - side) * 0.5f;
+        x1 = x0 + side;
     }
+
+    // Cover the side bars with the artwork's own corner colours (a vertical
+    // gradient per side), so the centred 4:3 image blends into the frame.
+    if (x0 > 0.0f)
+        fillVerticalGradient(0.0f, x0, y0, y1, edges.topLeft, edges.bottomLeft);
+    if (x1 < displayWidth)
+        fillVerticalGradient(x1, displayWidth, y0, y1, edges.topRight, edges.bottomRight);
 
     renderEnable(RenderCapability::Texture2D);
     renderDisable(RenderCapability::Blend);
@@ -134,11 +217,11 @@ void drawBlackOverlay(Minecraft* minecraft, float alpha)
 
     Tessellator* tessellator = &Tessellator::instance;
     tessellator->startDrawingQuads();
-    tessellator->addVertex(0.0f, static_cast<float>(minecraft->displayHeight), 0.0f);
-    tessellator->addVertex(static_cast<float>(minecraft->displayWidth),
-                           static_cast<float>(minecraft->displayHeight),
+    tessellator->addVertex(0.0f, static_cast<float>(liveDisplayHeight(minecraft)), 0.0f);
+    tessellator->addVertex(static_cast<float>(liveDisplayWidth(minecraft)),
+                           static_cast<float>(liveDisplayHeight(minecraft)),
                            0.0f);
-    tessellator->addVertex(static_cast<float>(minecraft->displayWidth), 0.0f, 0.0f);
+    tessellator->addVertex(static_cast<float>(liveDisplayWidth(minecraft)), 0.0f, 0.0f);
     tessellator->addVertex(0.0f, 0.0f, 0.0f);
     tessellator->draw();
     renderEnable(RenderCapability::AlphaTest);
@@ -249,6 +332,7 @@ LogoResult playLegacyLogo(Minecraft* minecraft, const char* resourcePath, bool &
     }
 
     const int_t texture = minecraft->renderEngine->getTexture(resourcePath);
+    const EdgeColors edges = sampleLogoEdges(minecraft, resourcePath);
     const unsigned long long start = getTimeUS();
     bool firstFramePresented = false;
     int frameCount = 0;
@@ -260,8 +344,12 @@ LogoResult playLegacyLogo(Minecraft* minecraft, const char* resourcePath, bool &
         if (elapsedMs >= kTotalMs)
             break;
 
+        // Pump the window events: SDL only updates its cached window size while
+        // events are processed, so without this a resize during the startup
+        // logos would not be seen (black borders).
+        lwjgl::Display::processMessages();
         prepareFrame(minecraft);
-        drawFullscreenTexture(minecraft, texture);
+        drawFullscreenTexture(minecraft, texture, edges);
         drawBlackOverlay(minecraft, overlayAlphaForElapsed(elapsedMs));
         lwjgl::Display::swapBuffers();
         ++frameCount;
