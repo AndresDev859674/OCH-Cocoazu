@@ -11,6 +11,9 @@
 #include "LegacyOptionSlider.h"
 #include "LegacyOptionState.h"
 #include "LegacyOptionMetrics.h"
+#include "LegacyInterfaceSettings.h"
+#include "LegacyUiScalePolicy.h"
+#include "net/minecraft/src/gui/ScaledResolution.h"
 #include "net/minecraft/src/optifine/SuperSecretSettings.h"
 #include "net/minecraft/src/enums/EnumOptions.h"
 #include "net/minecraft/src/core/GameSettings.h"
@@ -34,6 +37,11 @@ public:
         : LegacyGuiButton(id, x, y, w, h, text) {}
     const char *getPressSound(Minecraft *mc) override { return supersecret::randomSound(mc); }
 };
+
+std::string legacyUiScaleLabel()
+{
+    return std::string(uiText("Legacy UI Scale: ")) + std::to_string(legacyUiLargeGuiScale());
+}
 
 enum LegacyVideoButtonId
 {
@@ -59,6 +67,7 @@ enum LegacyVideoButtonId
     BUTTON_PERFORMANCE_MODE = 319,
     BUTTON_UNLOCK_FPS = 320,
     BUTTON_SUPER_SECRET = 321,
+    BUTTON_HUD_SCALE = 322,
     BUTTON_PREV_PAGE = 397,
     BUTTON_NEXT_PAGE = 398,
     BUTTON_DONE = 399
@@ -107,6 +116,10 @@ void LegacyVideoOptions::rebuildControls()
     items.push_back(BUTTON_SMOOTH_LIGHTING);
     items.push_back(BUTTON_RENDER_DISTANCE);
     items.push_back(BUTTON_BRIGHTNESS);
+#if PLATFORM_PC
+    // Desktop-only: the Legacy equivalent of the Java "GUI Scale" option.
+    items.push_back(BUTTON_HUD_SCALE);
+#endif
 #if !(PLATFORM_PS2 || PLATFORM_WII)
     items.push_back(BUTTON_SAFE_AREA);
     items.push_back(BUTTON_POCKET_OPTIMIZATIONS);
@@ -251,6 +264,9 @@ void LegacyVideoOptions::rebuildControls()
             controlList.push_back(new LegacyOptionSlider(BUTTON_BRIGHTNESS, x, y, w, h,
                 settings, EnumOptions::BRIGHTNESS));
             break;
+        case BUTTON_HUD_SCALE:
+            controlList.push_back(new LegacyGuiButton(BUTTON_HUD_SCALE, x, y, w, h, legacyUiScaleLabel()));
+            break;
         case BUTTON_SAFE_AREA:
             safeAreaSlider = new LegacyOptionSlider(BUTTON_SAFE_AREA, x, y, w, h,
                 settings, EnumOptions::HUD_SAFE_AREA);
@@ -356,6 +372,16 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
     case BUTTON_GRAPHICS:
         settings->setOptionValue(EnumOptions::GRAPHICS, 1);
         syncCheckboxes();
+        return;
+    case BUTTON_HUD_SCALE:
+        legacyUiPreferredScale = legacyUiPreferredScale >= 3 ? 1 : legacyUiPreferredScale + 1;
+        settings->guiScale = legacyUiLargeGuiScale();
+        settings->saveOptions();
+        button->displayString = legacyUiScaleLabel();
+        {
+            ScaledResolution resolution(settings, mc->displayWidth, mc->displayHeight);
+            setWorldAndResolution(mc, resolution.getScaledWidth(), resolution.getScaledHeight());
+        }
         return;
     case BUTTON_SMOOTH_LIGHTING:
         settings->setOptionFloatValue(EnumOptions::AO_LEVEL,

@@ -2,9 +2,23 @@
 
 #include "java/Type.h"
 
+// Preferred Legacy UI GUI scale (1..3), persisted as legacyUiScale. The
+// console UI used to be pinned to 2; this is the Legacy equivalent of the
+// Java "GUI Scale" option.
+inline int_t legacyUiPreferredScale = 2;
+
+inline int_t legacyUiClampPreferredScale(int_t value)
+{
+    if (value < 1)
+        return 1;
+    if (value > 3)
+        return 3;
+    return value;
+}
+
 inline int_t legacyUiLargeGuiScale()
 {
-    return 2;
+    return legacyUiClampPreferredScale(legacyUiPreferredScale);
 }
 
 inline int_t legacyUiClampGuiScale(int_t value)
