@@ -237,10 +237,15 @@ These pieces make that combination boot:
 - `src/xbox/runtime/XboxCrtShim.cpp` implements, on top of XAPI and the kernel, the Win32 imports the modern CRT expects. `XboxImports.txt` generates the import thunks.
 - `scripts/xbox/patch_pe_for_imagebld.ps1` marks the PE as an Xbox image and moves the CRT's TLS slot from `fs:[2Ch]` to the XDK's `fs:[04h]`. `imagebld` then produces `default.xbe`.
 - The VS2022 CRT is prebuilt for SSE2 and, in a few places, uses it with no CPU check. xemu executes SSE2 anyway, but a real console faults on the first such instruction. Two fixes handle this:
-  - `scripts/xbox/patch_sse2_moves.ps1` runs after linking. It rewrites the SSE2 data moves to SSE1 and replaces the one SSE2 conversion with an x87 stub. The build prints any SSE2 it leaves behind.
+  - `scripts/xbox/patch_sse2_moves.py` runs after linking. It rewrites the SSE2 data moves to SSE1 and replaces the one SSE2 conversion with an x87 stub. The build prints any SSE2 it leaves behind.
   - `src/xbox/runtime/XboxP3Math.c` supplies x87 versions of the SSE2-only math routines: `ldexp`, `scalbn`, `ceil`, `floor` and the float formatter's `log10`.
 
 The `scripts/xbox/tools` folder has debugging helpers for xemu's gdbstub and for the network log; see its README.
+
+## Credits
+- [Optijuegos](https://github.com/OptiJuegos), The Original Creador of this project
+- [xeodeo](https://github.com/xeodeo) Cocoazú its based on [OptiCraft-Heritage-XBOX-CLASSIC-Edition](https://github.com/xeodeo/OptiCraft-Heritage-XBOX-CLASSIC-Edition) (in the branch port1710), so... many thanks for xeodeo!
+- Mention for erluza, rami and more! :)
 
 ## Development notes
 
