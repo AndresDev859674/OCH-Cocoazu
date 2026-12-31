@@ -220,8 +220,22 @@ void xboxProfileFrameEnd(double frameMs, long long ticksNs, int ticks, long long
         char phases[160] = "";
         int used = 0;
         for (int t = 0; t < 3 && top[t] >= 0; ++t)
-            used += std::snprintf(phases + used, sizeof(phases) - used, "%s%s=%.1f", t ? " " : "",
-                                  s_phaseNames[top[t]], s_framePhaseNs[top[t]] / 1e6);
+        {
+            // snprintf returns the length it WOULD have written; accumulating
+            // that unclamped made `used` exceed the buffer and the next call
+            // index past its end.
+            if (used >= static_cast<int>(sizeof(phases)) - 1)
+                break;
+            const int written = std::snprintf(phases + used,
+                                              sizeof(phases) - static_cast<std::size_t>(used),
+                                              "%s%s=%.1f", t ? " " : "",
+                                              s_phaseNames[top[t]], s_framePhaseNs[top[t]] / 1e6);
+            if (written < 0)
+                break;
+            used += written;
+            if (used > static_cast<int>(sizeof(phases)) - 1)
+                used = static_cast<int>(sizeof(phases)) - 1;
+        }
         MC_LOG_INFO("xbox.spike", "frame=%.0fms ticks=%.1fms(%d) world=%.1fms {%s} gen=%.1fms pop=%.1fms load=%.1fms save=%.1fms light=%.1fms render=%.1fms [build=%.1f opaque=%.1f ent=%.1f hud=%.1f sky=%.1f transl=%.1f hand=%.1f particles=%.1f weather=%.1f clouds=%.1f screen=%.1f{bg=%.1f items=%.1f fg=%.1f} publish=%.1f frameGen=%.1f] display=%.1fms\n",
                     frameMs, ticksNs / 1e6, ticks, s_frameTickNs / 1e6, phases, s_frameGenerateNs / 1e6,
                     s_framePopulateNs / 1e6, s_frameChunkLoadNs / 1e6, s_frameUnloadSaveNs / 1e6,
