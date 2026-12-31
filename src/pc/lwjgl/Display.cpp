@@ -72,19 +72,7 @@ void setFullscreen(bool fullscreen)
 	}
 	else
 	{
-		int w, h;
-		if (pcRenderBackendIsSoftware())
-		{
-			// The rasterizer's back buffer tracks the window drawable.
-			pcSoftwareRequestResize();
-			pcSoftwareApplyPendingResize();
-			pcSoftwareGetBackBufferSize(&w, &h);
-		}
-		else
-		{
-			SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
-		}
-		current_display_mode = DisplayMode(w, h);
+		refreshDisplaySize();
 	}
 #if defined(MC_WIN32)
 	if (pcRenderBackendIsDirect3D9())
@@ -145,28 +133,40 @@ void processMessages()
 
 	// Update display mode
 	if (!current_display_mode.isFullscreen())
-	{
-		int w, h;
-		if (pcRenderBackendIsSoftware())
-		{
-			pcSoftwareRequestResize();
-			pcSoftwareApplyPendingResize();
-			pcSoftwareGetBackBufferSize(&w, &h);
-		}
-		else
-		{
-			SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
-		}
-		current_display_mode = DisplayMode(w, h);
-	}
+		refreshDisplaySize();
 #if defined(MC_WIN32)
 	if (pcRenderBackendIsDirect3D9())
 		pcD3D9ApplyPendingResize();
 #endif
 }
 
+void refreshDisplaySize()
+{
+	if (current_display_mode.isFullscreen())
+		return;
+	int w = 0;
+	int h = 0;
+	if (pcRenderBackendIsSoftware())
+	{
+		pcSoftwareRequestResize();
+		pcSoftwareApplyPendingResize();
+		pcSoftwareGetBackBufferSize(&w, &h);
+	}
+	else
+	{
+		// The drawable can be larger than the window's logical size on a
+		// scaled (HiDPI) display; the GL viewport is in drawable pixels.
+		SDL_GL_GetDrawableSize(GLContext::detail::getWindow(), &w, &h);
+		if (w <= 0 || h <= 0)
+			SDL_GetWindowSize(GLContext::detail::getWindow(), &w, &h);
+	}
+	if (w > 0 && h > 0)
+		current_display_mode = DisplayMode(w, h);
+}
+
 void swapBuffers()
 {
+	refreshDisplaySize();
 #if defined(MC_WIN32)
 	if (pcRenderBackendIsDirect3D9())
 	{

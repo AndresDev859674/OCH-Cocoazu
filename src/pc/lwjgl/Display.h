@@ -79,6 +79,11 @@ bool isVisible();
 bool isActive();
 
 void processMessages();
+// Re-reads the window drawable size into the current display mode. Called by
+// swapBuffers() so a resize is picked up even outside the main loop (startup
+// screens) and on high-DPI outputs where the drawable is larger than the
+// window's logical size.
+void refreshDisplaySize();
 
 void swapBuffers();
 

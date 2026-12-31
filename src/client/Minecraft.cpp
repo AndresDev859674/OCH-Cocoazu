@@ -812,6 +812,19 @@ void Minecraft::startGame()
 
 void Minecraft::loadScreen()
 {
+#if PLATFORM_PC
+    // The splash runs before the main loop, so nothing else refreshes the
+    // cached display size: a window resize while loading would leave the
+    // splash and its viewport at the old size.
+    lwjgl::Display::processMessages();
+    lwjgl::Display::refreshDisplaySize();
+    const lwjgl::DisplayMode startupMode = lwjgl::Display::getDisplayMode();
+    if (startupMode.getWidth() > 0 && startupMode.getHeight() > 0)
+    {
+        displayWidth = startupMode.getWidth();
+        displayHeight = startupMode.getHeight();
+    }
+#endif
     ScaledResolution scaledresolution(gameSettings, displayWidth, displayHeight);
     renderClear(RenderClearMask::Color | RenderClearMask::Depth);
     renderMatrixMode(RenderMatrixMode::Projection);
