@@ -36,6 +36,7 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -319,13 +320,16 @@ WiiSfxSample *wiiGetSfxSample(const std::string &path)
     // allocation once after decoding; cached SFX are immutable afterwards.
     DCFlushRange(buf, allocBytes);
 
+    // Single owner of the decoded buffer until it is stored in the cache: both
+    // the duplicate-entry return and the bad_alloc path release it exactly once.
+    std::unique_ptr<void, void (*)(void *)> bufOwner(buf, &free);
+
     WiiSfxSample *entry = nullptr;
     try
     {
         auto inserted = s_wiiSfxCache.emplace(path, WiiSfxSample{});
         if (!inserted.second)
         {
-            free(buf);
             inserted.first->second.lastUsed = gettime();
             return &inserted.first->second;
         }
@@ -333,12 +337,11 @@ WiiSfxSample *wiiGetSfxSample(const std::string &path)
     }
     catch (const std::bad_alloc &)
     {
-        free(buf);
         MC_LOG_INFO("wii", "[WII][AUDIO] SFX cache metadata allocation failed path=%s\n",
             path.c_str());
         return nullptr;
     }
-    entry->pcm = buf;
+    entry->pcm = bufOwner.release();
     entry->sizeBytes = (int)rawBytes;
     entry->format = channels >= 2 ? VOICE_STEREO_16BIT : VOICE_MONO_16BIT;
     entry->sampleRate = sampleRate;
