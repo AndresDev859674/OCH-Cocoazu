@@ -44,8 +44,12 @@ void GuiConfirmSkinInstall::initGui()
             unsigned char *rgba = stbi_load_from_memory(data.data(), static_cast<int>(data.size()), &w, &h, &comp, 4);
             if (rgba != nullptr)
             {
-                std::unique_ptr<unsigned char[]> pixels = Util::make_unique<unsigned char[]>(w * h * 4);
-                std::memcpy(pixels.get(), rgba, w * h * 4);
+                // w * h * 4 in int can overflow before it becomes the size_t
+                // the allocation and the copy take.
+                const std::size_t pixelBytes = static_cast<std::size_t>(w) *
+                    static_cast<std::size_t>(h) * 4u;
+                std::unique_ptr<unsigned char[]> pixels = Util::make_unique<unsigned char[]>(pixelBytes);
+                std::memcpy(pixels.get(), rgba, pixelBytes);
                 stbi_image_free(rgba);
                 BufferedImage img(w, h, std::move(pixels));
                 previewTextureId = mc->renderEngine->allocateAndSetupTexture(&img);

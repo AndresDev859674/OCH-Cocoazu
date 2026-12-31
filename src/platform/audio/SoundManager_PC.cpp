@@ -133,7 +133,11 @@ static std::vector<float> decodeWav(const std::string &path)
         spec.format, spec.channels, spec.freq,
         AUDIO_F32SYS, CHANNELS, SAMPLE_RATE);
 
-    std::vector<Uint8> cvtBuf(len * (cvt.len_mult ? cvt.len_mult : 1));
+    // len is 32-bit; the conversion factor could overflow it before the
+    // vector's size_t constructor sees the result.
+    const std::size_t cvtLen = static_cast<std::size_t>(len) *
+        static_cast<std::size_t>(cvt.len_mult ? cvt.len_mult : 1);
+    std::vector<Uint8> cvtBuf(cvtLen);
     std::memcpy(cvtBuf.data(), buf, len);
     SDL_FreeWAV(buf);
 
