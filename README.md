@@ -222,7 +222,7 @@ Optional cache variables:
 
 `xbox-bringup` builds a small hardware/toolchain smoke test instead of the game.
 
-The full write-up (requirements, setup, toolchain internals, every adaptation made to the shared code, debugging and known issues) is in [docs/XBOX_PORT.md](docs/XBOX_PORT.md).
+The full write-up (requirements, setup, toolchain internals, every adaptation made to the shared code, debugging and known issues) is in [docs/xbox/](docs/xbox/README.md).
 
 #### How the hybrid toolchain works
 
