@@ -107,7 +107,6 @@ GuiMainMenu::GuiMainMenu()
     , splashText("missingno")
     , multiplayerButton(nullptr)
     , panoramaTimer(0)
-    , viewportTexture(-1)
     , legacyPanoramaAvailable(false)
     , selectedControlIndex(-1)
     , hoveredControlIndex(-1)
@@ -176,13 +175,7 @@ GuiMainMenu::GuiMainMenu()
     updateCounter = g_mainMenuRand.nextFloat();
 }
 
-GuiMainMenu::~GuiMainMenu()
-{
-    if (viewportTexture >= 0 && mc != nullptr && mc->renderEngine != nullptr)
-        mc->renderEngine->deleteTexture(viewportTexture);
-    viewportTexture = -1;
-
-}
+GuiMainMenu::~GuiMainMenu() = default;
 
 void GuiMainMenu::updateScreen()
 {
@@ -520,21 +513,11 @@ void GuiMainMenu::initGui()
     if (mc->gameSettings->showDebugInfo)
         mc->gameSettings->showDebugInfo = false;
 
-    if (viewportTexture >= 0)
-        mc->renderEngine->deleteTexture(viewportTexture);
-    viewportTexture = -1;
     // The New title (erluza 997144c6) draws the same Legacy strip panorama,
     // honouring Menu Background, even with legacyUI off.
     const bool newTitle = useNewMainMenu();
     legacyPanoramaAvailable = mc->gameSettings != nullptr && (mc->gameSettings->legacyUI || newTitle) &&
         mc->renderEngine != nullptr && mc->renderEngine->hasResource(legacyPanoramaResourcePath());
-#if !PLATFORM_PS2 && !PLATFORM_WII
-    if (!legacyPanoramaAvailable)
-    {
-        BufferedImage viewportImage(256, 256);
-        viewportTexture = mc->renderEngine->allocateAndSetupTexture(&viewportImage);
-    }
-#endif
 
     time_t t = time(nullptr);
     struct tm *now = localtime(&t);
@@ -704,93 +687,13 @@ void GuiMainMenu::drawPanorama(int_t, int_t, float_t partialTick, float_t aspect
     renderEnable(RenderCapability::DepthTest);
 }
 
-void GuiMainMenu::rotateAndBlurSkybox(float_t, bool copyFramebuffer)
-{
-    if (viewportTexture < 0)
-        return;
-
-    mc->renderEngine->bindTexture(viewportTexture);
-    if (copyFramebuffer && !renderCopyFramebufferToBoundTexture(0, 0, 256, 256))
-        return;
-
-    renderTextureParameters(true, false, false);
-    renderEnable(RenderCapability::Blend);
-    renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
-    renderColorMask(true, true, true, false);
-
-    Tessellator *tess = &Tessellator::instance;
-    tess->startDrawingQuads();
-    const int_t samples = 3;
-    for (int_t i = 0; i < samples; ++i)
-    {
-        tess->setColorRGBA_F(1.0f, 1.0f, 1.0f, 1.0f / static_cast<float_t>(i + 1));
-        const float_t offset = static_cast<float_t>(i - samples / 2) / 256.0f;
-        tess->addVertexWithUV(width, height, zLevel, 0.0f + offset, 0.0f);
-        tess->addVertexWithUV(width, 0, zLevel, 1.0f + offset, 0.0f);
-        tess->addVertexWithUV(0, 0, zLevel, 1.0f + offset, 1.0f);
-        tess->addVertexWithUV(0, height, zLevel, 0.0f + offset, 1.0f);
-    }
-    tess->draw();
-    renderColorMask(true, true, true, true);
-    renderDisable(RenderCapability::Blend);
-}
-
 void GuiMainMenu::renderSkybox(int_t mouseX, int_t mouseY, float_t partialTick)
 {
-#if PLATFORM_PC
-    if (pcRenderBackendIsSoftware())
-    {
-        // No framebuffer copy/blur on the software backend: draw the panorama
-        // straight at the display size.
-        renderViewport(0, 0, mc->displayWidth, mc->displayHeight);
-        const float_t aspect = mc->displayHeight > 0
-            ? static_cast<float_t>(mc->displayWidth) / static_cast<float_t>(mc->displayHeight)
-            : 1.0f;
-        drawPanorama(mouseX, mouseY, partialTick, aspect);
-        return;
-    }
-#endif
-
-    bool canBlur = viewportTexture >= 0;
-
-    if (canBlur)
-    {
-        renderViewport(0, 0, 256, 256);
-        drawPanorama(mouseX, mouseY, partialTick, 1.0f);
-        mc->renderEngine->bindTexture(viewportTexture);
-        canBlur = renderCopyFramebufferToBoundTexture(0, 0, 256, 256);
-    }
-
-    if (!canBlur)
-    {
-        renderViewport(0, 0, mc->displayWidth, mc->displayHeight);
-        const float_t aspect = mc->displayHeight > 0
-            ? static_cast<float_t>(mc->displayWidth) / static_cast<float_t>(mc->displayHeight)
-            : 1.0f;
-        drawPanorama(mouseX, mouseY, partialTick, aspect);
-        return;
-    }
-
-    rotateAndBlurSkybox(partialTick, false);
-    for (int_t i = 1; i < 8; ++i)
-        rotateAndBlurSkybox(partialTick);
-
     renderViewport(0, 0, mc->displayWidth, mc->displayHeight);
-    mc->renderEngine->bindTexture(viewportTexture);
-    renderTextureParameters(true, false, false);
-
-    Tessellator *tess = &Tessellator::instance;
-    tess->startDrawingQuads();
-    const float_t scale = width > height ? 120.0f / static_cast<float_t>(width)
-                                         : 120.0f / static_cast<float_t>(height);
-    const float_t v = static_cast<float_t>(height) * scale / 256.0f;
-    const float_t u = static_cast<float_t>(width) * scale / 256.0f;
-    tess->setColorRGBA_F(1.0f, 1.0f, 1.0f, 1.0f);
-    tess->addVertexWithUV(0.0, height, zLevel, 0.5f - v, 0.5f + u);
-    tess->addVertexWithUV(width, height, zLevel, 0.5f - v, 0.5f - u);
-    tess->addVertexWithUV(width, 0.0, zLevel, 0.5f + v, 0.5f - u);
-    tess->addVertexWithUV(0.0, 0.0, zLevel, 0.5f + v, 0.5f + u);
-    tess->draw();
+    const float_t aspect = mc->displayHeight > 0
+        ? static_cast<float_t>(mc->displayWidth) / static_cast<float_t>(mc->displayHeight)
+        : 1.0f;
+    drawPanorama(mouseX, mouseY, partialTick, aspect);
 }
 
 void GuiMainMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)

@@ -33,7 +33,6 @@ public:
 
 private:
     void drawPanorama(int_t mouseX, int_t mouseY, float_t partialTick, float_t aspectRatio);
-    void rotateAndBlurSkybox(float_t partialTick, bool copyFramebuffer = true);
     void renderSkybox(int_t mouseX, int_t mouseY, float_t partialTick);
     void syncLegacySelection();
     void moveLegacySelection(int_t direction);
@@ -48,7 +47,6 @@ private:
     std::string splashText;
     GuiButton *multiplayerButton;
     int_t panoramaTimer;
-    int_t viewportTexture;
     bool legacyPanoramaAvailable;
     int_t selectedControlIndex;
     int_t hoveredControlIndex;
