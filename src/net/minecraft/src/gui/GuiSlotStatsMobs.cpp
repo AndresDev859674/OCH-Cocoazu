@@ -48,7 +48,8 @@ int_t GuiSlotStatsMobs::getContentHeight()
 
 void GuiSlotStatsMobs::drawBackground()
 {
-	parentGui->drawDefaultBackground();
+	// Same translucent background as the other statistics sections.
+	parentGui->drawStatisticsBackground();
 }
 
 void GuiSlotStatsMobs::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *)
