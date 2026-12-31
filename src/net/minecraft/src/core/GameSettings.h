@@ -178,6 +178,9 @@ public:
 	std::string selectedSkinP2;
 	bool legacyUI;
 	bool legacyLook;
+	// Legacy Console corner player indicator ("Paper Doll"): the small player
+	// model shown while flying, sneaking, sprinting or riding. PS2 HUD.
+	bool paperDoll;
 	// Hop onto one-block steps while walking into them (Java Edition's
 	// auto-jump). Driven by EntityPlayerSP.
 	bool autoJump;

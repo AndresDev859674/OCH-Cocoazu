@@ -40,10 +40,14 @@ constexpr int_t BUTTON_ON_SCREEN_HINTS = 612;
 constexpr int_t BUTTON_MENU_BACKGROUND = 613;
 constexpr int_t BUTTON_MAIN_MENU_STYLE = 614;
 constexpr int_t BUTTON_AUTO_JUMP = 615;
+constexpr int_t BUTTON_PAPER_DOLL = 616;
 
 int_t heritageBaseRowCount()
 {
     int_t rowCount = 9; // player name label, player name field, Legacy UI, Legacy Look, Legacy Crafting, Legacy Creative, On-Screen Hints, Auto-Jump, Done
+#if PLATFORM_PS2
+    ++rowCount; // Paper Doll
+#endif
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
     ++rowCount;
 #endif
@@ -121,7 +125,7 @@ LegacyHeritageOptions::LegacyHeritageOptions(GuiScreen *parent, GameSettings *se
     LegacyOptionsBackgroundMode backgroundModeValue)
     : LegacyOptionsScreen(parent, settingsValue, backgroundModeValue), nameField(nullptr), nameField2(nullptr), legacyUiCheckbox(nullptr),
       legacyLookCheckbox(nullptr), legacyCraftingCheckbox(nullptr), xboxStyleCraftingCheckbox(nullptr), legacyCreativeCheckbox(nullptr),
-      onScreenHintsCheckbox(nullptr), autoJumpCheckbox(nullptr), alternativeControlsCheckbox(nullptr)
+      onScreenHintsCheckbox(nullptr), autoJumpCheckbox(nullptr), paperDollCheckbox(nullptr), alternativeControlsCheckbox(nullptr)
 {
 }
 
@@ -216,6 +220,12 @@ void LegacyHeritageOptions::initGui()
     autoJumpCheckbox = new LegacyOptionCheckbox(BUTTON_AUTO_JUMP, x, legacyLayout.rowY(row++), w, h,
         uiText("Auto-Jump"), settings->autoJump);
     controlList.push_back(autoJumpCheckbox);
+
+#if PLATFORM_PS2
+    paperDollCheckbox = new LegacyOptionCheckbox(BUTTON_PAPER_DOLL, x, legacyLayout.rowY(row++), w, h,
+        uiText("Paper Doll"), settings->paperDoll);
+    controlList.push_back(paperDollCheckbox);
+#endif
 
     if (showMenuBackground)
         controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, legacyLayout.rowY(row++), w, h,
@@ -433,6 +443,17 @@ void LegacyHeritageOptions::actionPerformed(GuiButton *button)
         settings->saveOptions();
         return;
     }
+
+#if PLATFORM_PS2
+    if (button->id == BUTTON_PAPER_DOLL)
+    {
+        settings->paperDoll = !settings->paperDoll;
+        if (paperDollCheckbox != nullptr)
+            paperDollCheckbox->setChecked(settings->paperDoll);
+        settings->saveOptions();
+        return;
+    }
+#endif
 
     if (button->id == BUTTON_AUTO_JUMP)
     {

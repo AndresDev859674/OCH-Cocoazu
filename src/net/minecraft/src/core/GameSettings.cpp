@@ -199,6 +199,7 @@ void GameSettings::setDefaults()
     selectedSkinP2 = "TennisSteve";
     legacyUI = legacyUiDefaultEnabled();
     legacyLook = legacyLookDefaultEnabled();
+    paperDoll = true;
     autoJump = false;
     legacyCrafting = PLATFORM_XBOX != 0;
     legacyCreative = true;

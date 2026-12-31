@@ -70,6 +70,7 @@ float xboxLightmapV();
 #include "legacy/LegacyHudLayout.h"
 #include "legacy/LegacyInterfaceSettings.h"
 #include "legacy/LegacyCraftingScreen.h"
+#include "legacy/LegacyPlayerIndicator.h"
 #include "mods/emojis/EmojiMod.h"
 #include "mods/emojis/EmojiRenderer.h"
 #include "pc/render/PcRenderBackend.h"
@@ -1987,6 +1988,16 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 #if PLATFORM_PROFILE_RENDER_PHASES
 	platformProfileRenderPhaseEnd(cycHudText, PlatformRenderPhase::HudText);
 	const std::uint32_t cycHudHints = platformProfileRenderPhaseBegin();
+#endif
+#if defined(PS2_PLATFORM)
+	// Legacy Console corner character: only while flying/sneaking/sprinting/
+	// riding, and only on the Legacy UI. Reset the 2D overlay state afterwards
+	// because the model pass enables depth/lighting/cullface.
+	if (LegacyInterfaceSettings::displayHud)
+	{
+		LegacyPlayerIndicator::render(mc, sw, sh);
+		resetOverlayGLState();
+	}
 #endif
 	LegacyControlTooltipHud::render(mc, sw, sh);
 	if (!mc->isSplitScreenActive())

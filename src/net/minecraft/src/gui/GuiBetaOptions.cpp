@@ -25,6 +25,7 @@ constexpr int_t BUTTON_LEGACY_UI = 204;
 constexpr int_t BUTTON_LEGACY_LOOK = 205;
 constexpr int_t BUTTON_LEGACY_CRAFTING = 207;
 constexpr int_t BUTTON_LEGACY_CREATIVE = 208;
+constexpr int_t BUTTON_PAPER_DOLL = 217;
 }
 
 GuiBetaOptions::GuiBetaOptions(GuiScreen *parent, GameSettings *options)
@@ -97,6 +98,11 @@ void GuiBetaOptions::initGui()
 #endif
 #endif
 
+#if PLATFORM_PS2
+	controlList.push_back(new GuiSmallButton(BUTTON_PAPER_DOLL, width / 2 - 155, by,
+		uiText("Paper Doll: ") + std::string(settings->paperDoll ? uiText("ON") : uiText("OFF"))));
+	by += 24;
+#endif
 	controlList.push_back(new GuiButton(BUTTON_DONE, width / 2 - 100, by + 4, uiText("Done")));
 }
 
@@ -230,6 +236,16 @@ void GuiBetaOptions::actionPerformed(GuiButton *button)
 			mc->session->username = settings->playerName;
 		settings->saveOptions();
 		mc->displayGuiScreen(new GuiDeadzoneSettings(this, settings));
+		return;
+	}
+#endif
+#if PLATFORM_PS2
+	if (button->id == BUTTON_PAPER_DOLL)
+	{
+		settings->paperDoll = !settings->paperDoll;
+		button->displayString = uiText("Paper Doll: ") +
+			std::string(settings->paperDoll ? uiText("ON") : uiText("OFF"));
+		settings->saveOptions();
 		return;
 	}
 #endif

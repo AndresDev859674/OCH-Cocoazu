@@ -58,6 +58,7 @@ private:
     LegacyOptionCheckbox *legacyCreativeCheckbox;
     LegacyOptionCheckbox *onScreenHintsCheckbox;
     LegacyOptionCheckbox *autoJumpCheckbox;
+    LegacyOptionCheckbox *paperDollCheckbox;
 
     LegacyOptionCheckbox *alternativeControlsCheckbox;
 };

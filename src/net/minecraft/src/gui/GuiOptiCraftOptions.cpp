@@ -34,6 +34,7 @@ constexpr int_t BUTTON_AUTO_JUMP = 210;
 constexpr int_t BUTTON_MENU_BACKGROUND = 211;
 constexpr int_t BUTTON_MAIN_MENU_STYLE = 212;
 constexpr int_t BUTTON_SPLITSCREEN_LAYOUT = 213;
+constexpr int_t BUTTON_PAPER_DOLL = 217;
 }
 
 GuiOptiCraftOptions::GuiOptiCraftOptions(GuiScreen *parent, GameSettings *options)
@@ -119,6 +120,12 @@ void GuiOptiCraftOptions::initGui()
 #if PLATFORM_PS2
 	controlList.push_back(new GuiButton(BUTTON_SPLITSCREEN_LAYOUT, width / 2 - 100, by,
 		settings->getKeyBinding(EnumOptions::SPLITSCREEN_LAYOUT)));
+	by += 24;
+#endif
+
+#if PLATFORM_PS2
+	controlList.push_back(new GuiSmallButton(BUTTON_PAPER_DOLL, width / 2 - 155, by,
+		uiText("Paper Doll: ") + std::string(settings->paperDoll ? uiText("ON") : uiText("OFF"))));
 	by += 24;
 #endif
 
@@ -297,6 +304,16 @@ void GuiOptiCraftOptions::actionPerformed(GuiButton *button)
 		settings->saveOptions();
 		return;
 	}
+#if PLATFORM_PS2
+	if (button->id == BUTTON_PAPER_DOLL)
+	{
+		settings->paperDoll = !settings->paperDoll;
+		button->displayString = uiText("Paper Doll: ") +
+			std::string(settings->paperDoll ? uiText("ON") : uiText("OFF"));
+		settings->saveOptions();
+		return;
+	}
+#endif
 #ifdef WII_PLATFORM
 	if (button->id == BUTTON_ALTERNATIVE_CONTROLS)
 	{
