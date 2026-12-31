@@ -20,6 +20,15 @@ protected:
 	void setHasHeader(bool hasHeader, int_t headerHeight);
 
 	virtual int_t getSize() = 0;
+	// Row-level mouse press, before elementClicked(). Return true when the row
+	// consumed it (for sub-buttons drawn inside the row, e.g. Server Utils'
+	// info/players badges), so the row is not also selected or joined.
+	virtual bool rowMouseClicked(int_t index, int_t rowX, int_t rowY,
+	                             int_t mouseX, int_t mouseY, int_t button)
+	{
+		(void)index; (void)rowX; (void)rowY; (void)mouseX; (void)mouseY; (void)button;
+		return false;
+	}
 	virtual void elementClicked(int_t index, bool doubleClicked) = 0;
 	virtual bool isSelected(int_t index) = 0;
 	virtual int_t getContentHeight();

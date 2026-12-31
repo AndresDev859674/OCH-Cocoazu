@@ -167,10 +167,15 @@ void GuiSlot::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 				int_t idx  = relY / posZ;
 				if (mouseX >= leftEdge && mouseX <= rightEdge && idx >= 0 && relY >= 0 && idx < size)
 				{
-					bool dblClick = idx == selectedElement && JavaArithmetic::longSub(System::currentTimeMillis(), lastClicked) < 250LL;
-					elementClicked(idx, dblClick);
-					selectedElement = idx;
-					lastClicked = System::currentTimeMillis();
+					const int_t contentX = width / 2 - 92 - 16;
+					const int_t slotY = (top + 4) - (int_t)amountScrolled + idx * posZ + headerPadding;
+					if (!rowMouseClicked(idx, contentX, slotY, mouseX, mouseY, 0))
+					{
+						bool dblClick = idx == selectedElement && JavaArithmetic::longSub(System::currentTimeMillis(), lastClicked) < 250LL;
+						elementClicked(idx, dblClick);
+						selectedElement = idx;
+						lastClicked = System::currentTimeMillis();
+					}
 				}
 				else if (mouseX >= leftEdge && mouseX <= rightEdge && relY < 0)
 				{

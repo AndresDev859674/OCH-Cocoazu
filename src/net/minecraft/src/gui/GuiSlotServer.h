@@ -12,6 +12,8 @@ public:
 
 protected:
     int_t getSize() override;
+    bool rowMouseClicked(int_t index, int_t rowX, int_t rowY,
+                         int_t mouseX, int_t mouseY, int_t button) override;
     void elementClicked(int_t index, bool doubleClicked) override;
     bool isSelected(int_t index) override;
     int_t getContentHeight() override;

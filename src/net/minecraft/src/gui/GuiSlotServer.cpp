@@ -88,6 +88,30 @@ int_t GuiSlotServer::getSize()
     return parentGui != nullptr ? (int_t)parentGui->getServerList().size() : 0;
 }
 
+bool GuiSlotServer::rowMouseClicked(int_t index, int_t rowX, int_t rowY,
+                                    int_t mouseX, int_t mouseY, int_t button)
+{
+    if (parentGui == nullptr || button != 0 || !ServerUtilsMod::isActive())
+        return false;
+    if (index < 0 || index >= getSize())
+        return false;
+    if (mouseY < rowY || mouseY > rowY + 32)
+        return false;
+
+    // Same rectangles the badges are drawn at in drawSlot().
+    if (mouseX >= rowX + 184 && mouseX <= rowX + 202)
+    {
+        parentGui->openServerInfo(index);
+        return true;
+    }
+    if (mouseX >= rowX + 164 && mouseX <= rowX + 182)
+    {
+        parentGui->openPlayerList(index);
+        return true;
+    }
+    return false;
+}
+
 void GuiSlotServer::elementClicked(int_t index, bool doubleClicked)
 {
     if (parentGui == nullptr)
@@ -240,9 +264,18 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
 
     if (serverUtils)
     {
-        // Server Utils indicator badge [Y:Info] on right side of row
+        // Server Utils row buttons: [Players] [i] on the right of the row.
+        parentGui->drawRect(x + 164, y + 1, x + 182, y + 11, static_cast<int_t>(0x90284868u));
+        parentGui->drawCenteredString(font, "P", x + 173, y + 2, 0x88EEFF);
         parentGui->drawRect(x + 184, y + 1, x + 202, y + 11, static_cast<int_t>(0x90284868u));
         parentGui->drawCenteredString(font, "i", x + 193, y + 2, 0x88EEFF);
+        if (currentMouseY >= y + 1 && currentMouseY <= y + 11)
+        {
+            if (currentMouseX >= x + 164 && currentMouseX <= x + 182)
+                parentGui->setTooltipText("Players");
+            else if (currentMouseX >= x + 184 && currentMouseX <= x + 202)
+                parentGui->setTooltipText("Server Info");
+        }
 #if PLATFORM_PS2 || PLATFORM_XBOX
         // Player-list prompt (erluza's row button, d9ac343f): only when the server sent names,
         // so old 0xFE servers never show it.
