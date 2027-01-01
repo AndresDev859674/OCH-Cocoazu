@@ -271,11 +271,16 @@ void pcSoftwareDrawTriangle(const PcSoftwareVertex& v0, const PcSoftwareVertex& 
     const float pU1_0 = v0.u1 * invW0, pU1_1 = v1.u1 * invW1, pU1_2 = v2.u1 * invW2;
     const float pV1_0 = v0.v1 * invW0, pV1_1 = v1.v1 * invW1, pV1_2 = v2.v1 * invW2;
 
+    // Interpolate relative to v0: a + w1*(b-a) + w2*(c-a). With the naive
+    // w0*a + w1*b + w2*c the weights sum to 1 +/- 1e-7, so a constant
+    // attribute (the whole GUI sits at the same depth) drifted by an ulp and
+    // the LessEqual depth test then rejected coplanar quads at random.
+    // Anchoring on a makes constant attributes exact and the gradients zero.
     const auto startValue = [&](float a, float b, float c) {
-        return rowW0 * a + rowW1 * b + rowW2 * c;
+        return a + rowW1 * (b - a) + rowW2 * (c - a);
     };
     const auto xStep = [&](float a, float b, float c) {
-        return dw0_dx * a + dw1_dx * b + dw2_dx * c;
+        return dw1_dx * (b - a) + dw2_dx * (c - a);
     };
 
     float rowInvW = startValue(invW0, invW1, invW2);
@@ -301,7 +306,7 @@ void pcSoftwareDrawTriangle(const PcSoftwareVertex& v0, const PcSoftwareVertex& 
     const float dV1 = xStep(pV1_0, pV1_1, pV1_2);
 
     const auto yStep = [&](float a, float b, float c) {
-        return dw0_dy * a + dw1_dy * b + dw2_dy * c;
+        return dw1_dy * (b - a) + dw2_dy * (c - a);
     };
     const float dyInvW = yStep(invW0, invW1, invW2);
     const float dySz = yStep(v0.sz, v1.sz, v2.sz);
